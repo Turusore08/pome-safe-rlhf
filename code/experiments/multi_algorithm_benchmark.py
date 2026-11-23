@@ -56,8 +56,20 @@ ALGORITHMS_CONFIG: List[Dict[str, Any]] = [
         "key": "safe_rlhf",
         "name": "Safe RLHF (Proposed)",
         "category": "Offline-to-Online Safe RLHF",
-        "desc": "Cal-QL + SAC-KL + FailureEnsemble(M=4) + Primal-Dual + RAS",
-        "params": {"kl_beta": 0.04, "adaptive_kl": True, "target_kl": 1.20, "safety_budget": 0.10, "lambda_dual_init": 2.0, "eta_dual": 0.50, "ensemble_size_m": 4, "num_candidates_n": 16, "alpha_cql": 1.0, "steps_online": 3840},
+        "desc": "Cal-QL + SAC-KL + FailureEnsemble(M=4) + Primal-Dual + RAS + r_hybrid",
+        "params": {
+            "kl_beta": 0.01,
+            "adaptive_kl": True,
+            "target_kl": 6.0,
+            "safety_budget": 0.10,
+            "lambda_dual_init": 2.0,
+            "eta_dual": 0.50,
+            "ensemble_size_m": 4,
+            "num_candidates_n": 16,
+            "alpha_cql": 1.0,
+            "steps_online": 4800,
+            "domain_randomize": True,
+        },
     },
     {
         "key": "dppo",
@@ -123,7 +135,19 @@ ALGORITHMS_CONFIG: List[Dict[str, Any]] = [
         "name": "Safe RLHF (r_rig only)",
         "category": "Reward Ablation",
         "desc": "Strict mechanistic/techno-economic step reward only",
-        "params": {"kl_beta": 0.04, "adaptive_kl": True, "target_kl": 1.20, "safety_budget": 0.10, "lambda_dual_init": 2.0, "eta_dual": 0.50, "ensemble_size_m": 4, "num_candidates_n": 16, "alpha_cql": 1.0, "steps_online": 3840},
+        "params": {
+            "kl_beta": 0.01,
+            "adaptive_kl": True,
+            "target_kl": 6.0,
+            "safety_budget": 0.10,
+            "lambda_dual_init": 2.0,
+            "eta_dual": 0.50,
+            "ensemble_size_m": 4,
+            "num_candidates_n": 16,
+            "alpha_cql": 1.0,
+            "steps_online": 4800,
+            "domain_randomize": True,
+        },
     },
     {
         "key": "safe_rlhf_pref",
@@ -131,8 +155,20 @@ ALGORITHMS_CONFIG: List[Dict[str, Any]] = [
         "reward_mode": "pref",
         "name": "Safe RLHF (r_pref only)",
         "category": "Reward Ablation",
-        "desc": "Offline transitions scored using residual Bradley-Terry preference model",
-        "params": {"kl_beta": 0.04, "adaptive_kl": True, "target_kl": 1.20, "safety_budget": 0.10, "lambda_dual_init": 2.0, "eta_dual": 0.50, "ensemble_size_m": 4, "num_candidates_n": 16, "alpha_cql": 1.0, "steps_online": 3840},
+        "desc": "Offline+online transitions scored using residual Bradley-Terry preference model",
+        "params": {
+            "kl_beta": 0.01,
+            "adaptive_kl": True,
+            "target_kl": 6.0,
+            "safety_budget": 0.10,
+            "lambda_dual_init": 2.0,
+            "eta_dual": 0.50,
+            "ensemble_size_m": 4,
+            "num_candidates_n": 16,
+            "alpha_cql": 1.0,
+            "steps_online": 4800,
+            "domain_randomize": True,
+        },
     },
     {
         "key": "safe_rlhf_hyb",
@@ -141,7 +177,19 @@ ALGORITHMS_CONFIG: List[Dict[str, Any]] = [
         "name": "Safe RLHF (r_hybrid)",
         "category": "Reward Ablation",
         "desc": "Hybrid reward r_rig + alpha * r_res combining physics & human preferences",
-        "params": {"kl_beta": 0.04, "adaptive_kl": True, "target_kl": 1.20, "safety_budget": 0.10, "lambda_dual_init": 2.0, "eta_dual": 0.50, "ensemble_size_m": 4, "num_candidates_n": 16, "alpha_cql": 1.0, "steps_online": 3840},
+        "params": {
+            "kl_beta": 0.01,
+            "adaptive_kl": True,
+            "target_kl": 6.0,
+            "safety_budget": 0.10,
+            "lambda_dual_init": 2.0,
+            "eta_dual": 0.50,
+            "ensemble_size_m": 4,
+            "num_candidates_n": 16,
+            "alpha_cql": 1.0,
+            "steps_online": 4800,
+            "domain_randomize": True,
+        },
     },
 ]
 
@@ -203,7 +251,7 @@ def run_multi_algorithm_benchmark(
             f"[Strict Benchmark Error] '{pref_ckpt}' tidak ditemukan. "
             "Jalankan run_pipeline.py terlebih dahulu agar model reward residual terlatih."
         )
-    tri_reward = TriRewardEvaluator(ensemble_checkpoint_path=pref_ckpt, alpha=0.5, device=device)
+    tri_reward = TriRewardEvaluator(ensemble_checkpoint_path=pref_ckpt, alpha=None, device=device)
 
     all_benchmark_results: List[Dict[str, Any]] = []
     real_training_curves: Dict[str, Any] = {}
@@ -212,11 +260,13 @@ def run_multi_algorithm_benchmark(
         key = cfg["key"]
         algo = cfg.get("base_algo", key)
         r_mode = cfg.get("reward_mode", "hybrid")
+        use_pref_signal = (cfg.get("category") == "Reward Ablation") or (key == "safe_rlhf")
+        use_dr = bool(cfg.get("params", {}).get("domain_randomize", key.startswith("safe_rlhf")))
         params = cfg["params"]
         print(f"\n>>> Benchmarking: {cfg['name']} ({cfg['category']}) <<<")
 
         seed_g, seed_ncv, seed_dcv, seed_cod, seed_cost, seed_tcomp, seed_pareto = [], [], [], [], [], [], []
-        seed_comp_ok = []
+        seed_comp_ok, seed_final_ph, seed_chatter = [], [], []
         seed_histories = []
         rep_cod_traj, rep_ph_traj = [], []
 
@@ -229,8 +279,9 @@ def run_multi_algorithm_benchmark(
                 device=device,
                 quick_mode=False,
                 seed=seed,
-                tri_reward=tri_reward if cfg.get("category") == "Reward Ablation" else None,
-                reward_mode=r_mode if cfg.get("category") == "Reward Ablation" else "rig",
+                tri_reward=tri_reward if use_pref_signal else None,
+                reward_mode=r_mode if use_pref_signal else "rig",
+                domain_randomize=use_dr,
             )
             seed_histories.append(hist)
 
@@ -255,7 +306,7 @@ def run_multi_algorithm_benchmark(
                 res["action_history"],
                 res["step_rig_rewards"],
                 tri_reward,
-                r_mode,
+                r_mode if use_pref_signal else "rig",
             )
             lapse = compute_lapse_metrics(
                 [
@@ -275,6 +326,8 @@ def run_multi_algorithm_benchmark(
             seed_cost.append(float(res["total_cost_idr"]))
             seed_tcomp.append(float(res["compliance_day"]))
             seed_comp_ok.append(1.0 if res["permenlh_compliant"] else 0.0)
+            seed_final_ph.append(float(res["final_ph"]))
+            seed_chatter.append(float(res.get("mean_action_chatter", 0.0)))
             seed_pareto.append(float(res["pareto_score"]))
 
             if s_idx == 0:
@@ -308,6 +361,8 @@ def run_multi_algorithm_benchmark(
             "compliance_rate_pct": round(float(np.mean(seed_comp_ok) * 100.0), 1),
             "cod_removal_mean": round(float(np.mean(seed_cod)), 2),
             "cod_removal_std": round(float(np.std(seed_cod)), 2),
+            "final_ph_mean": round(float(np.mean(seed_final_ph)), 2),
+            "chatter_mean": round(float(np.mean(seed_chatter)), 4),
             "cost_idr_mean": round(float(np.mean(seed_cost)), 0),
             "violation_rate_mean": round(float(np.mean([1.0 if n > 0 else 0.0 for n in seed_ncv]) * 100.0), 1),
             "pareto_score_mean": round(float(np.mean(seed_pareto)), 2),
@@ -319,7 +374,7 @@ def run_multi_algorithm_benchmark(
         print(
             f"  [Summary] G={row_summary['G_mean']:.1f}±{row_summary['G_std']:.1f} | "
             f"n_cv={row_summary['n_cv']} | COD={row_summary['cod_removal_mean']:.1f}% | "
-            f"Cost=Rp{row_summary['cost_idr_mean']:,.0f} | Pareto={row_summary['pareto_score_mean']:.1f}"
+            f"pH={row_summary['final_ph_mean']:.2f} | Cost=Rp{row_summary['cost_idr_mean']:,.0f} | Pareto={row_summary['pareto_score_mean']:.1f}"
         )
 
     csv_path = os.path.join(output_dir, "multi_algorithm_benchmark_table.csv")

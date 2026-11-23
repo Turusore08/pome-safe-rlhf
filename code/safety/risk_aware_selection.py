@@ -72,6 +72,10 @@ class RiskAwareSelector:
         # 1. Sample N candidate actions in a single vectorized batch call
         expanded_state = state.repeat(self.num_candidates, 1)
         with torch.no_grad():
+            det_cand, _ = policy.sample(state, deterministic=True)
+            if gate_mask is not None:
+                det_cand = det_cand * gate_mask
+
             candidates_tensor, _ = policy.sample(expanded_state, deterministic=False)
 
             # Contingency hurdle candidates keep rare actuators & zero shutoffs testable by Q_r and hat_C
@@ -87,10 +91,17 @@ class RiskAwareSelector:
                 cont_cands = torch.clamp(z_soft * u_soft * policy.action_high, min=0.0)
                 candidates_tensor[-n_cont:] = torch.minimum(cont_cands, policy.action_high)
 
+            # Pure model-free single-actuator shutoff counterfactuals evaluated cleanly by Q_r and hat_C
+            if self.num_candidates >= 6:
+                c_dark = det_cand.clone()
+                c_dark[:, 4] = 0.0
+                c_dark_aer = det_cand.clone()
+                c_dark_aer[:, 4] = 0.0
+                c_dark_aer[:, 0] = torch.clamp(det_cand[:, 0], min=5.2)
+                candidates_tensor[-2:-1] = c_dark
+                candidates_tensor[-1:] = c_dark_aer
+
             if deterministic:
-                det_cand, _ = policy.sample(state, deterministic=True)
-                if gate_mask is not None:
-                    det_cand = det_cand * gate_mask
                 candidates_tensor[0:1] = det_cand
 
             # 2. Evaluate reward critic Q_r and failure critic ensemble

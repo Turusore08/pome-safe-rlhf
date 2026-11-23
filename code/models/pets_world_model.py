@@ -115,6 +115,7 @@ class PETSWorldModelEnsemble:
         # Lightweight NumPy ensemble weights for fast CPU/NumPy inference & fallback
         self.np_weights: List[Dict[str, np.ndarray]] = []
         self.torch_models: List[ Any ] = []
+        self.torch_trained: bool = False
         self._init_numpy_ensemble()
 
         if TORCH_AVAILABLE:
@@ -159,7 +160,7 @@ class PETSWorldModelEnsemble:
     ) -> Dict[str, float]:
         """
         Trains all 5 ensemble models on bootstrapped transitions using Gaussian NLL
-        (or regularized Ridge/SiLU random feature regression in NumPy fallback).
+        (or regularized Ridge/SiLU random feature regression in NumPy fallback when epochs == 0).
         """
         self.fit_scalers(states, actions, next_states)
         s_norm = (states - self.s_mean) / self.s_std
@@ -168,6 +169,7 @@ class PETSWorldModelEnsemble:
 
         n_samples = len(states)
         rng = np.random.default_rng(seed)
+        self.torch_trained = False
 
         # Always fit the fast regularized NumPy SiLU Random-Feature / Ridge heads on bootstrapped subsets
         in_norm = np.clip(np.concatenate([s_norm, a_norm], axis=-1), -5.0, 5.0)
@@ -187,18 +189,20 @@ class PETSWorldModelEnsemble:
             self.np_weights[m]["b2"] = b2
             self.np_weights[m]["logvar"] = np.clip(np.log(res_var), self.cfg.min_logvar, self.cfg.max_logvar)
 
-            # Evaluate held-out MSE safely
             h_all = self._silu_np(in_norm @ self.np_weights[m]["w1"] + self.np_weights[m]["b1"])
             pred_all = np.clip(h_all @ w2 + b2, -8.0, 8.0)
             val_mses.append(float(np.mean((np.clip(ds_norm, -8.0, 8.0) - pred_all) ** 2)))
 
         if TORCH_AVAILABLE and epochs is not None and epochs > 0:
-            n_ep = epochs
-            x_s = torch.tensor(s_norm, dtype=torch.float32, device=self.device)
-            x_a = torch.tensor(a_norm, dtype=torch.float32, device=self.device)
-            y_ds = torch.tensor(ds_norm, dtype=torch.float32, device=self.device)
+            torch.manual_seed(seed)
+            n_ep = int(epochs)
+            x_s = torch.tensor(np.clip(s_norm, -5.0, 5.0), dtype=torch.float32, device=self.device)
+            x_a = torch.tensor(np.clip(a_norm, -5.0, 5.0), dtype=torch.float32, device=self.device)
+            y_ds = torch.tensor(np.clip(ds_norm, -8.0, 8.0), dtype=torch.float32, device=self.device)
 
+            torch_mses = []
             for m, model in enumerate(self.torch_models):
+                model.train()
                 opt = torch.optim.AdamW(
                     model.parameters(),
                     lr=self.cfg.learning_rate,
@@ -214,12 +218,23 @@ class PETSWorldModelEnsemble:
                         loss = torch.mean((mu - y_ds[b_idx]) ** 2 * inv_var + logvar)
                         opt.zero_grad()
                         loss.backward()
+                        torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
                         opt.step()
+
+                model.eval()
+                with torch.no_grad():
+                    mu_eval, _ = model(x_s, x_a)
+                    mu_eval = torch.clamp(mu_eval, -8.0, 8.0)
+                    torch_mses.append(float(torch.mean((y_ds - mu_eval) ** 2).item()))
+
+            val_mses = torch_mses
+            self.torch_trained = True
 
         return {
             "ensemble_size": self.cfg.num_ensemble_models,
             "mean_normalized_mse": float(np.mean(val_mses)),
             "epistemic_spread": float(np.std(val_mses)),
+            "torch_trained": self.torch_trained,
         }
 
     def predict_next_state(
@@ -231,7 +246,7 @@ class PETSWorldModelEnsemble:
     ) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
         """
         Predicts next state s_{t+1} and returns both aleatoric and epistemic uncertainty across
-        the 5 ensemble models.
+        the 5 ensemble models (using PyTorch GaussianDynamicsMLP when trained, else NumPy Ridge).
         """
         s_arr = np.asarray(states, dtype=np.float32)
         a_arr = np.asarray(actions, dtype=np.float32)
@@ -240,20 +255,32 @@ class PETSWorldModelEnsemble:
             s_arr = s_arr[None, :]
             a_arr = a_arr[None, :]
 
-        s_norm = (s_arr - self.s_mean) / self.s_std
-        a_norm = (a_arr - self.a_mean) / self.a_std
-        in_norm = np.clip(np.concatenate([s_norm, a_norm], axis=-1), -5.0, 5.0)
+        s_norm = np.clip((s_arr - self.s_mean) / self.s_std, -5.0, 5.0)
+        a_norm = np.clip((a_arr - self.a_mean) / self.a_std, -5.0, 5.0)
+        in_norm = np.concatenate([s_norm, a_norm], axis=-1)
 
         mus = []
         vars_a = []
-        for m in range(self.cfg.num_ensemble_models):
-            w = self.np_weights[m]
-            h = self._silu_np(in_norm @ w["w1"] + w["b1"])
-            mu_norm = np.clip(h @ w["w2"] + w["b2"], -5.0, 5.0)
-            mu_delta = mu_norm * self.ds_std + self.ds_mean
-            var_delta = np.exp(w["logvar"]) * (self.ds_std ** 2)
-            mus.append(mu_delta)
-            vars_a.append(np.broadcast_to(var_delta, mu_delta.shape))
+        if self.torch_trained and TORCH_AVAILABLE and len(self.torch_models) == self.cfg.num_ensemble_models:
+            s_t = torch.tensor(s_norm, dtype=torch.float32, device=self.device)
+            a_t = torch.tensor(a_norm, dtype=torch.float32, device=self.device)
+            with torch.no_grad():
+                for model in self.torch_models:
+                    model.eval()
+                    mu_t, logvar_t = model(s_t, a_t)
+                    mu_np = np.clip(mu_t.cpu().numpy(), -5.0, 5.0)
+                    lv_np = np.clip(logvar_t.cpu().numpy(), self.cfg.min_logvar, self.cfg.max_logvar)
+                    mus.append(mu_np * self.ds_std + self.ds_mean)
+                    vars_a.append(np.exp(lv_np) * (self.ds_std ** 2))
+        else:
+            for m in range(self.cfg.num_ensemble_models):
+                w = self.np_weights[m]
+                h = self._silu_np(in_norm @ w["w1"] + w["b1"])
+                mu_norm = np.clip(h @ w["w2"] + w["b2"], -5.0, 5.0)
+                mu_delta = mu_norm * self.ds_std + self.ds_mean
+                var_delta = np.exp(w["logvar"]) * (self.ds_std ** 2)
+                mus.append(mu_delta)
+                vars_a.append(np.broadcast_to(var_delta, mu_delta.shape))
 
         mus_stack = np.stack(mus, axis=0)      # (5, B, D)
         vars_stack = np.stack(vars_a, axis=0)  # (5, B, D)

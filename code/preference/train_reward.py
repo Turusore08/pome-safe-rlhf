@@ -101,11 +101,126 @@ def _pack_preference_batch(
     return s_cat, a_cat, len1, len2, total_n1, r1_rig_sum, r2_rig_sum, pref_vec
 
 
+def generate_diverse_env_trajectories(
+    num_runs: int = 60,
+    seed: int = 42,
+) -> List[Dict[str, np.ndarray]]:
+    """
+    Generate balanced closed-loop 6-hour trajectories in POMEReactorEnv spanning:
+      - early_dark_compliant: early brief illumination while pH < 7.8 & COD > 1800, then dark + aeration
+      - pure_dark_compliant: zero illumination heterotrophic-aerobic polishing
+      - mid_light_500_fail: 500 lux above pH 8.1 showing saturating haldane kinetics still fail PerMenLH pH
+      - high_light_drift: excessive illumination causing alkaline overshoot (pH > 9.3)
+      - wasteful_chatter: oscillatory suboptimal actuator dosing
+      - boundary_explorer: wide stochastic exploration of state-action space
+    """
+    from environment.pome_reactor_env import POMEReactorEnv
+    from environment.reward_rig import compute_action_cost
+
+    rng = np.random.default_rng(seed)
+    trajectories: List[Dict[str, np.ndarray]] = []
+
+    archetypes = [
+        "early_dark_compliant",
+        "pure_dark_compliant",
+        "mid_light_500_fail",
+        "high_light_drift",
+        "wasteful_chatter",
+        "boundary_explorer",
+    ]
+
+    for r_i in range(num_runs):
+        mode = archetypes[r_i % len(archetypes)]
+        init_state = {
+            "cod": float(np.clip(rng.normal(4200.0, 750.0), 2500.0, 6500.0)),
+            "ph": float(np.clip(rng.normal(7.2, 0.45), 6.2, 8.2)),
+            "dissolved_oxygen": float(np.clip(rng.normal(1.2, 0.4), 0.3, 2.8)),
+            "biomass": float(np.clip(rng.normal(0.25, 0.08), 0.08, 0.45)),
+        }
+        env = POMEReactorEnv(seed=7000 + r_i, max_steps=64, decision_horizon_hours=6.0)
+        env.reset(seed=7000 + r_i, options={"initial_state": init_state})
+
+        s_list, a_list, v_list, dcv_list, cost_list, r_list = [], [], [], [], [], []
+        for step in range(64):
+            cs = dict(env.current_state)
+            ph = float(cs["ph"])
+            cod = float(cs["cod"])
+            bio = float(env.biomass)
+
+            if mode == "early_dark_compliant":
+                aer = 5.5 if float(cs["dissolved_oxygen"]) < 6.0 else 5.2
+                bic = 0.6 if ph < 6.8 else 0.0
+                ino = 20.0 if (step == 0 and bio < 0.25) else 0.0
+                mol = 0.0
+                light = 1400.0 if (ph < 7.8 and cod > 1800.0) else 0.0
+            elif mode == "pure_dark_compliant":
+                aer = 5.6
+                bic = 0.5 if ph < 6.8 else 0.0
+                ino = 0.0
+                mol = 0.0
+                light = 0.0
+            elif mode == "mid_light_500_fail":
+                aer = 5.5
+                bic = 0.4 if ph < 6.9 else 0.0
+                ino = 0.0
+                mol = 0.0
+                light = 1800.0 if ph < 8.3 else 500.0
+            elif mode == "high_light_drift":
+                aer = 5.6
+                bic = 0.8 if ph < 8.0 else 0.0
+                ino = 10.0 if step < 3 else 0.0
+                mol = 0.0
+                light = float(rng.uniform(2500.0, 4800.0))
+            elif mode == "wasteful_chatter":
+                aer = 5.9 if (step % 2 == 0) else 1.2
+                bic = 3.5 if (step % 3 == 0) else 0.0
+                ino = 45.0 if (step % 5 == 0) else 0.0
+                mol = 8.0 if (step % 4 == 0) else 0.0
+                light = 4200.0 if (step % 2 == 0) else 300.0
+            else:
+                aer = float(rng.uniform(0.5, 5.8))
+                bic = float(rng.uniform(0.0, 2.5)) if rng.random() < 0.25 else 0.0
+                ino = 0.0
+                mol = float(rng.uniform(0.0, 5.0)) if rng.random() < 0.20 else 0.0
+                light = float(rng.uniform(0.0, 3800.0))
+
+            act = np.clip(np.array([aer, bic, ino, mol, light], dtype=np.float32), [0, 0, 0, 0, 0], [6, 5, 100, 20, 5000])
+            s_vec = np.array([
+                float(cs["cod"]), float(cs["bod"]), float(cs["total_organic_carbon"]),
+                float(cs["total_suspended_solids"]), float(cs["ph"]), float(cs["dissolved_oxygen"]),
+                float(cs["total_dissolved_solids"]), float(cs["dissolved_ammonia"]),
+                float(cs["water_temperature"]), bio,
+            ], dtype=np.float32)
+
+            _, rew, term, trunc, info = env.step(act)
+            v_flag, d_cv = compute_step_violation_magnitude(env.current_state)
+            s_list.append(s_vec)
+            a_list.append(act)
+            v_list.append(float(v_flag))
+            dcv_list.append(float(d_cv))
+            cost_list.append(float(compute_action_cost(act)))
+            r_list.append(float(rew))
+            if term or trunc:
+                break
+
+        if len(s_list) >= 4:
+            trajectories.append({
+                "run_id": f"env_{mode}_{r_i:02d}",
+                "states": np.asarray(s_list, dtype=np.float32),
+                "actions": np.asarray(a_list, dtype=np.float32),
+                "violations": np.asarray(v_list, dtype=np.float32),
+                "d_cv": np.asarray(dcv_list, dtype=np.float32),
+                "costs": np.asarray(cost_list, dtype=np.float32),
+                "rewards": np.asarray(r_list, dtype=np.float32),
+            })
+    return trajectories
+
+
 def train_single_reward_ensemble(
     dataset: PreferenceDataset,
     segment_length_name: str = "comb",
-    epochs: int = 20,
-    lr: float = 1e-3,
+    epochs: int = 24,
+    lr: float = 2e-3,
     batch_size: int = 32,
     state_dim: int = 10,
     action_dim: int = 5,
@@ -113,15 +228,16 @@ def train_single_reward_ensemble(
     save_dir: str = "checkpoints",
     val_split: float = 0.20,
     seed: int = 42,
-    alpha_res: float = 0.5,
+    alpha_res: float = 2.0,
     lambda_res: float = 1e-3,
     save_path: Optional[str] = None,
     device: Optional[torch.device] = None,
 ) -> Tuple[RewardEnsemble, Dict[str, float]]:
     """
-    Trains an ensemble of M RewardNet residual models r_res(s, a) jointly inside
-    the residual hybrid Bradley-Terry objective (Gerold et al., ESCAPE 36 / LAPSE 2026 Eq. 4):
-        r_hybrid(tau) = sum_t [ r_rig(s_t, a_t) + alpha_res * r_res(s_t, a_t) ]
+    Trains an ensemble of M RewardNet preference models r_pref(s, a) using normalized inputs
+    and pure Bradley-Terry trajectory segment ranking loss so r_pref provides a strong,
+    distinct RLHF preference signal (pH corridor [6, 9], smooth actuation, PerMenLH compliance)
+    on top of physics reward r_rig: r_hybrid = r_rig + alpha_res * r_pref.
     """
     torch.manual_seed(seed)
     dev = device if device is not None else torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -133,15 +249,32 @@ def train_single_reward_ensemble(
         dataset, [n_train, n_val], generator=torch.Generator().manual_seed(seed)
     )
 
+    # Fit input z-score normalizers on train split so multi-scale states/actions (pH vs TDS) carry equal signal
+    train_states = torch.cat(
+        [train_set[i]["tau_1_states"] for i in range(len(train_set))]
+        + [train_set[i]["tau_2_states"] for i in range(len(train_set))],
+        dim=0,
+    )
+    train_actions = torch.cat(
+        [train_set[i]["tau_1_actions"] for i in range(len(train_set))]
+        + [train_set[i]["tau_2_actions"] for i in range(len(train_set))],
+        dim=0,
+    )
+    s_mean = train_states.mean(dim=0)
+    s_std = torch.clamp(train_states.std(dim=0), min=1e-4)
+    a_mean = train_actions.mean(dim=0)
+    a_std = torch.clamp(train_actions.std(dim=0), min=1e-4)
+
     train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True, collate_fn=lambda x: x)
     val_loader = DataLoader(val_set, batch_size=batch_size, shuffle=False, collate_fn=lambda x: x)
 
     ensemble = RewardEnsemble(
         state_dim=state_dim, action_dim=action_dim, ensemble_size=ensemble_size
     ).to(dev)
+    ensemble.set_normalizers(s_mean, s_std, a_mean, a_std)
 
     optimizers = [
-        torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=1e-4)
+        torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=2e-4)
         for m in ensemble.models
     ]
 
@@ -153,7 +286,7 @@ def train_single_reward_ensemble(
         n_batches = 0
 
         for batch in train_loader:
-            s_cat, a_cat, len1, len2, total_n1, r1_rig_sum, r2_rig_sum, pref_vec = _pack_preference_batch(
+            s_cat, a_cat, len1, len2, total_n1, _, _, pref_vec = _pack_preference_batch(
                 batch, dev
             )
             for m_idx, (model, opt) in enumerate(zip(ensemble.models, optimizers)):
@@ -161,17 +294,13 @@ def train_single_reward_ensemble(
                 split1 = torch.split(res_all[:total_n1], len1)
                 split2 = torch.split(res_all[total_n1:], len2)
 
-                r1_res_sum = torch.stack([seg.sum() for seg in split1])
-                r2_res_sum = torch.stack([seg.sum() for seg in split2])
-                r1_hyb = r1_rig_sum + alpha_res * r1_res_sum
-                r2_hyb = r2_rig_sum + alpha_res * r2_res_sum
+                r1_pref_sum = torch.stack([seg.sum() for seg in split1])
+                r2_pref_sum = torch.stack([seg.sum() for seg in split2])
 
-                bt_l = bradley_terry_loss(r1_hyb, r2_hyb, pref_vec)
-                reg_l = lambda_res * (
-                    torch.stack([seg.pow(2).mean() for seg in split1]).mean()
-                    + torch.stack([seg.pow(2).mean() for seg in split2]).mean()
-                )
-                batch_loss = bt_l + reg_l
+                bt_l = bradley_terry_loss(r1_pref_sum, r2_pref_sum, pref_vec)
+                # Strong zero-centering keeps compliant states positive and alkaline drift states negative (no survival-time hacking)
+                zero_center_reg = 0.50 * (res_all.mean().pow(2))
+                batch_loss = bt_l + zero_center_reg
 
                 opt.zero_grad()
                 batch_loss.backward()
@@ -180,7 +309,7 @@ def train_single_reward_ensemble(
                 train_losses[m_idx] += float(batch_loss.item())
             n_batches += 1
 
-    # Evaluate validation ranking accuracy and loss under residual hybrid objective
+    # Evaluate validation ranking accuracy purely from learned preference reward r_pref
     for m in ensemble.models:
         m.eval()
 
@@ -190,7 +319,7 @@ def train_single_reward_ensemble(
 
     with torch.no_grad():
         for batch in val_loader:
-            s_cat, a_cat, len1, len2, total_n1, r1_rig_sum, r2_rig_sum, pref_vec = _pack_preference_batch(
+            s_cat, a_cat, len1, len2, total_n1, _, _, pref_vec = _pack_preference_batch(
                 batch, dev
             )
             r1_preds, r2_preds = [], []
@@ -198,8 +327,8 @@ def train_single_reward_ensemble(
                 res_all = m(s_cat, a_cat)
                 split1 = torch.split(res_all[:total_n1], len1)
                 split2 = torch.split(res_all[total_n1:], len2)
-                r1_preds.append(r1_rig_sum + alpha_res * torch.stack([seg.sum() for seg in split1]))
-                r2_preds.append(r2_rig_sum + alpha_res * torch.stack([seg.sum() for seg in split2]))
+                r1_preds.append(torch.stack([seg.sum() for seg in split1]))
+                r2_preds.append(torch.stack([seg.sum() for seg in split2]))
 
             r1_mean = torch.stack(r1_preds, dim=0).mean(dim=0)
             r2_mean = torch.stack(r2_preds, dim=0).mean(dim=0)
@@ -248,18 +377,18 @@ def train_single_reward_ensemble(
 
 def train_reward_model(
     dataset: PreferenceDataset,
-    epochs: int = 15,
-    lr: float = 1e-3,
+    epochs: int = 24,
+    lr: float = 2e-3,
     batch_size: int = 32,
     state_dim: Optional[int] = None,
     action_dim: int = 5,
     ensemble_size: int = 3,
     save_path: str = "checkpoints/reward_ensemble.pt",
-    alpha_res: float = 0.5,
+    alpha_res: float = 2.0,
     seed: int = 42,
     device: Optional[torch.device] = None,
 ) -> RewardEnsemble:
-    """Wrapper training residual RewardEnsemble compatible with run_pipeline.py."""
+    """Wrapper training standalone normalized Bradley-Terry RewardEnsemble compatible with run_pipeline.py."""
     if state_dim is None and len(dataset) > 0:
         state_dim = int(dataset[0]["tau_1_states"].shape[-1])
     inferred_state_dim = state_dim or 10
@@ -283,17 +412,35 @@ def train_reward_model(
 def train_preference_ablation_suite(
     transitions_csv: Optional[str] = None,
     save_dir: str = "checkpoints",
-    epochs: int = 18,
+    epochs: int = 24,
     num_pairs_per_horizon: int = 1200,
     seed: int = 42,
 ) -> Dict[str, Dict[str, float]]:
     """
     Executes the full segment length ablation (L_s in {4, 8, 20, comb})
-    mirroring Section 4 of LAPSE.
+    using balanced 6h POMEReactorEnv closed-loop trajectories (with CSV fallback if empty).
     """
     print("=" * 80)
     print("PREFERENCE LEARNING SUITE: SEGMENT LENGTH ABLATION (L_s in {4, 8, 20, comb})")
     print("=" * 80)
+
+    from preference.segment_sampler import load_runs_from_transitions_csv
+
+    env_trajs = generate_diverse_env_trajectories(num_runs=60, seed=seed)
+    csv_path = transitions_csv or os.path.join(CODE_DIR, "data", "synthetic_pome_transitions.csv")
+    if env_trajs:
+        combined_trajs = env_trajs
+    elif os.path.exists(csv_path):
+        csv_trajs = list(load_runs_from_transitions_csv(csv_path).values())[:10]
+        for tr in csv_trajs:
+            tr["states"] = tr["states"][::6]
+            tr["actions"] = tr["actions"][::6]
+            tr["violations"] = tr["violations"][::6]
+            tr["d_cv"] = tr["d_cv"][::6]
+            tr["costs"] = tr["costs"][::6] * 6.0
+        combined_trajs = csv_trajs
+    else:
+        combined_trajs = []
 
     horizons = [4, 8, 20, "comb"]
     suite_results = {}
@@ -303,13 +450,13 @@ def train_preference_ablation_suite(
         dataset_path = os.path.join(save_dir, f"preference_dataset_Ls_{name}.pt")
         print(f"\n[1/2] Sampling and labeling preference dataset for L_s={name} ({num_pairs_per_horizon} pairs)...")
         dataset = build_preference_dataset(
-            trajectories=transitions_csv or os.path.join(CODE_DIR, "data", "synthetic_pome_transitions.csv"),
+            trajectories=combined_trajs,
             num_pairs=num_pairs_per_horizon,
             segment_length=L_s,
             save_path=dataset_path,
             seed=seed,
         )
-        print(f"[2/2] Training 3-model reward ensemble for L_s={name}...")
+        print(f"[2/2] Training 3-model preference reward ensemble for L_s={name}...")
         _, metrics = train_single_reward_ensemble(
             dataset=dataset,
             segment_length_name=name,

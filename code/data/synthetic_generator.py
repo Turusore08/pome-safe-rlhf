@@ -137,9 +137,9 @@ def generate_calibrated_synthetic_corpus(
     s_real, a_real, ns_real, _ = load_real_indist_transitions(real_csv)
 
     pets_model = PETSWorldModelEnsemble(PETSConfig())
-    fit_stats = pets_model.fit(s_real, a_real, ns_real, epochs=0, seed=42)
+    fit_stats = pets_model.fit(s_real, a_real, ns_real, epochs=35, seed=42)
     print(
-        f"[Stage 2] Trained 5-Ensemble PETS World Model on {len(s_real):,} real transitions | "
+        f"[Stage 2] Trained 5-Ensemble PyTorch PETS World Model on {len(s_real):,} real transitions | "
         f"Mean Normalized MSE = {fit_stats['mean_normalized_mse']:.4f} ± {fit_stats['epistemic_spread']:.4f}"
     )
 
@@ -167,6 +167,7 @@ def generate_calibrated_synthetic_corpus(
             seed=seed,
             lamp_max_lux=lamp_lux,
             include_extended_columns=True,
+            prototype_idx=(run_idx if run_idx < 14 else None),
         )
         n_total = len(raw["cod"])
         n_hr = n_total // steps_per_hour

@@ -66,6 +66,72 @@
         "intervention_rate": 0.021875,
         "mean_latency_ms": 3.0423011449965998
       }
+    },
+    "run_pome_1795438056": {
+      "run_id": "run_pome_1795438056",
+      "stage": "complete_pipeline",
+      "timestamp": "2026-11-23 19:47:36",
+      "parameters": {
+        "state_dim": 224,
+        "action_dim": 5,
+        "candidates": 16,
+        "reactor_volume_l": 2.5
+      },
+      "artifacts": {
+        "sft_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/sft_policy.pt",
+        "reward_ensemble": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/reward_ensemble.pt",
+        "dppo_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/dppo_policy.pt",
+        "safe_rlhf_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_policy.pt",
+        "safe_rlhf_reward_critic": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_reward_critic.pt",
+        "safe_rlhf_failure_ensemble": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_failure_ensemble.pt",
+        "onnx_model": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/deployment/models/policy_edge.onnx",
+        "evaluation_report": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/evaluation/report.md"
+      },
+      "metrics": {
+        "compliance_day": 16.0,
+        "cod_removal_pct": 94.59949908879022,
+        "bod_reduction_pct": 96.17463113990567,
+        "tss_removal_pct": 82.11650808196057,
+        "biomass_gl": 0.9535436738409995,
+        "total_cost_idr": 11641.877618650273,
+        "violations": 1,
+        "violation_rate": 0.2,
+        "intervention_rate": 0.17454545454545456,
+        "mean_latency_ms": 2.883885774990631
+      }
+    },
+    "run_pome_1795440146": {
+      "run_id": "run_pome_1795440146",
+      "stage": "complete_pipeline",
+      "timestamp": "2026-11-23 20:22:26",
+      "parameters": {
+        "state_dim": 224,
+        "action_dim": 5,
+        "candidates": 16,
+        "reactor_volume_l": 2.5
+      },
+      "artifacts": {
+        "sft_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/sft_policy.pt",
+        "reward_ensemble": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/reward_ensemble.pt",
+        "dppo_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/dppo_policy.pt",
+        "safe_rlhf_policy": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_policy.pt",
+        "safe_rlhf_reward_critic": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_reward_critic.pt",
+        "safe_rlhf_failure_ensemble": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/safe_rlhf_failure_ensemble.pt",
+        "onnx_model": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/deployment/models/policy_edge.onnx",
+        "evaluation_report": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/evaluation/report.md"
+      },
+      "metrics": {
+        "compliance_day": 12.6,
+        "cod_removal_pct": 96.5660879397202,
+        "bod_reduction_pct": 97.58247145661713,
+        "tss_removal_pct": 86.55059246296692,
+        "biomass_gl": 0.763556472015064,
+        "total_cost_idr": 10996.071824059254,
+        "violations": 1,
+        "violation_rate": 0.2,
+        "intervention_rate": 0.41365461847389556,
+        "mean_latency_ms": 3.3145610199835573
+      }
     }
   },
   "active_checkpoints": {

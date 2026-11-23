@@ -29,19 +29,12 @@ from config import ACTION_BOUNDS, ACTION_COLUMNS, validate_real_dataset_paths
 from data.offline_dataset import assemble_offline_corpus
 from training.train_sft import train_sft
 from training.train_hybrid_ode_loco import run_hybrid_ode_loco
-from preference.train_reward import train_preference_ablation_suite
+from preference.train_reward import TriRewardEvaluator, train_preference_ablation_suite
 from rl.train_dppo import main as train_dppo_main
-from rl.cal_ql import pretrain_calibrated_critic
-from rl.sac_kl import SACKLAgent, warmstart_failure_ensemble
-from rl.replay_buffer import MixedReplayBuffer
-from models.critics import RewardCritic, FailureCriticEnsemble
-from environment.pome_reactor_env import POMEReactorEnv
-from safety.primal_dual import PrimalDualSafetyController
-from safety.risk_aware_selection import RiskAwareSelector
 from deployment.export_onnx import export_policy
 from deployment.quantize import apply_int8_quantization, compare_quantization_performance
 from deployment.computational_analysis import benchmark_end_to_end_latency
-from experiments.evaluator import run_full_evaluation
+from experiments.evaluator import run_full_evaluation, train_algorithm_agent
 from lineage.manifest import ArtifactLineageTracker
 
 
@@ -121,143 +114,79 @@ def run_pipeline(
 
     # Stage 7: Cal-QL Offline Pre-training -> SAC-KL + FailureEnsemble + Primal-Dual Online RLPD Loop
     print(f"\n[Stage 7/9] Cal-QL Critic ({calql_epochs} epochs) & SAC-KL Safe RLPD ({online_episodes} episodes)...")
-    cal_q = RewardCritic(state_dim=224, action_dim=5).to(device)
-    cal_q = pretrain_calibrated_critic(
-        q_critic=cal_q,
+    tri_reward = TriRewardEvaluator(ensemble_checkpoint_path=reward_ckpt, alpha=None, device=device)
+    steps_online = max(3840, int(online_episodes) * 200)
+    safe_params = {
+        "epochs_sft": sft_epochs,
+        "kl_beta": 0.01,
+        "adaptive_kl": True,
+        "target_kl": 6.0,
+        "safety_budget": 0.10,
+        "lambda_dual_init": 2.0,
+        "eta_dual": 0.50,
+        "ensemble_size_m": 4,
+        "num_candidates_n": 16,
+        "alpha_cql": 1.0,
+        "steps_online": steps_online,
+        "domain_randomize": True,
+    }
+
+    print("  -> Training Safe RLHF (Proposed, r_hybrid = r_rig + alpha * r_pref)...")
+    safe_actor, safe_q, safe_f, safe_hist = train_algorithm_agent(
+        algorithm="safe_rlhf",
         dataset=d_hist,
-        policy=pi_sft,
-        epochs=calql_epochs,
-        batch_size=128,
-        lr=3e-4,
-        alpha_cql=1.0,
-        device=device,
-    )
-
-    fail_ens = FailureCriticEnsemble(state_dim=224, action_dim=5, ensemble_size=4).to(device)
-    agent = SACKLAgent(
+        params=safe_params,
         state_dim=224,
-        action_dim=5,
-        pi_sft=pi_sft,
-        pretrained_q_critic=cal_q,
-        failure_ensemble=fail_ens,
-        num_q=4,
-        ensemble_size_m=4,
-        kl_beta_init=0.04,
-        target_kl=1.20,
-        adaptive_kl=True,
-    ).to(device)
-
-    warmstart_loss = warmstart_failure_ensemble(
-        agent.failure_ensemble,
-        d_hist,
-        policy=pi_sft,
-        epochs=6,
         device=device,
+        quick_mode=False,
+        seed=seed,
+        tri_reward=tri_reward,
+        reward_mode="hybrid",
+        domain_randomize=True,
     )
-    agent.target_failure_ensemble.load_state_dict(agent.failure_ensemble.state_dict())
-    print(f"FailureCriticEnsemble offline warmup BCE loss: {warmstart_loss:.4f}")
-
-    replay_buf = MixedReplayBuffer(state_dim=224, action_dim=5, offline_ratio=0.30)
-    replay_buf.load_offline_data(d_hist)
-
-    safety_ctrl = PrimalDualSafetyController(
-        constraint_level=0.05,
-        dual_step_size=0.50,
-        lambda_init=2.0,
-        lambda_max=25.0,
-    )
-    ras_selector = RiskAwareSelector(
-        reward_critic=agent.primary_reward_critic,
-        failure_critic_ensemble=agent.failure_ensemble,
-        num_candidates=16,
-        safety_budget=0.10,
-        default_lambda=safety_ctrl.lambda_dual,
-        gate_threshold=0.50,
-    )
-
-    action_low = np.array([ACTION_BOUNDS[c][0] for c in ACTION_COLUMNS], dtype=np.float32)
-    action_high = np.array([ACTION_BOUNDS[c][1] for c in ACTION_COLUMNS], dtype=np.float32)
-    env = POMEReactorEnv(seed=seed, max_steps=64, decision_horizon_hours=6.0)
-    pre_crash_indices = []
-
-    for ep in range(1, online_episodes + 1):
-        obs, _ = env.reset(seed=seed + ep)
-        ep_viol = False
-        ep_ret = 0.0
-        ep_start_ptr = replay_buf.on_ptr
-        ep_len = 0
-        ras_selector.lambda_dual = safety_ctrl.lambda_dual
-        ep_c_losses = []
-
-        for _ in range(64):
-            s_t = torch.tensor(obs, dtype=torch.float32, device=device).unsqueeze(0)
-            with torch.no_grad():
-                a_t, _ = ras_selector.select_action(s_t, agent.actor, deterministic=False)
-            a_np = np.clip(a_t.cpu().numpy(), action_low, action_high).astype(np.float32)
-            if ep <= 2 and np.random.rand() < 0.25:
-                dim = int(np.random.choice([0, 1, 3, 4]))
-                a_np[dim] = float(np.random.uniform(action_low[dim], action_high[dim]))
-
-            obs_next, rew, term, trunc, info = env.step(a_np)
-            done = term or trunc
-            v_flag = float(info.get("violation", 0))
-            if v_flag > 0.5:
-                ep_viol = True
-            ep_ret += float(rew)
-
-            replay_buf.add_online(obs, a_np, float(rew), obs_next, float(done), v_flag)
-            ep_len += 1
-            obs = obs_next
-
-            if replay_buf.on_size >= 64:
-                batch = replay_buf.sample_with_priority(
-                    batch_size=128,
-                    priority_indices=pre_crash_indices,
-                    num_priority=16,
-                )
-                bs = batch["states"].to(device)
-                ba = batch["actions"].to(device)
-                br = batch["rewards"].to(device)
-                bns = batch["next_states"].to(device)
-                bd = batch["dones"].to(device)
-                bc = batch["violations"].to(device)
-
-                c_loss = agent.update_critics(bs, ba, br, bns, bd)
-                agent.update_failure_critics(bs, ba, bns, bd, bc)
-                agent.update_actor(bs[:128], lambda_dual=safety_ctrl.lambda_dual)
-                agent.soft_update()
-                ep_c_losses.append(float(c_loss))
-
-            if done:
-                break
-
-        if ep_viol and ep_len > 0:
-            for k in range(min(5, ep_len)):
-                pre_crash_indices.append((ep_start_ptr + ep_len - 1 - k) % replay_buf.max_size)
-
-        safety_ctrl.record_episode_result(ep_viol)
-        lam_new = safety_ctrl.dual_update()
-        if ep == 1 or ep % 3 == 0 or ep == online_episodes:
-            mean_cl = float(np.mean(ep_c_losses)) if ep_c_losses else 0.0
-            print(
-                f"  Episode {ep:02d}/{online_episodes} | Return: {ep_ret:+.1f} | "
-                f"CriticLoss: {mean_cl:.3f} | Viol: {ep_viol} | lambda: {lam_new:.3f}"
-            )
+    lam_safe = float(safe_hist["lambda_dual"][-1]) if safe_hist.get("lambda_dual") else 2.0
+    if safe_hist.get("iterations"):
+        print(
+            f"     Safe RLHF final logged ep={safe_hist['iterations'][-1]} | "
+            f"Return={safe_hist['return_mean'][-1]:+.1f} | Viol={safe_hist['violations'][-1]:.1f}% | lambda={lam_safe:.3f}"
+        )
 
     safe_policy_path = os.path.join(ckpt_dir, "safe_rlhf_policy.pt")
     safe_q_path = os.path.join(ckpt_dir, "safe_rlhf_reward_critic.pt")
     safe_f_path = os.path.join(ckpt_dir, "safe_rlhf_failure_ensemble.pt")
 
-    torch.save({"model_state_dict": agent.actor.state_dict(), "lambda_dual": safety_ctrl.lambda_dual}, safe_policy_path)
-    torch.save({"model_state_dict": agent.primary_reward_critic.state_dict()}, safe_q_path)
-    torch.save({"model_state_dict": agent.failure_ensemble.state_dict()}, safe_f_path)
+    torch.save({"model_state_dict": safe_actor.state_dict(), "lambda_dual": lam_safe}, safe_policy_path)
+    torch.save({"model_state_dict": safe_q.state_dict()}, safe_q_path)
+    torch.save({"model_state_dict": safe_f.state_dict()}, safe_f_path)
     print(f"✓ Saved Safe RLHF artifacts: {safe_policy_path}, {safe_q_path}, {safe_f_path}")
+
+    print("  -> Training matched No-Preference ablation (Safe RLHF r_rig Only)...")
+    nopref_actor, nopref_q, nopref_f, nopref_hist = train_algorithm_agent(
+        algorithm="safe_rlhf",
+        dataset=d_hist,
+        params=safe_params,
+        state_dim=224,
+        device=device,
+        quick_mode=False,
+        seed=seed,
+        tri_reward=None,
+        reward_mode="rig",
+        domain_randomize=True,
+    )
+    lam_nopref = float(nopref_hist["lambda_dual"][-1]) if nopref_hist.get("lambda_dual") else 2.0
+    nopref_policy_path = os.path.join(ckpt_dir, "safe_rlhf_nopref_policy.pt")
+    nopref_q_path = os.path.join(ckpt_dir, "safe_rlhf_nopref_reward_critic.pt")
+    nopref_f_path = os.path.join(ckpt_dir, "safe_rlhf_nopref_failure_ensemble.pt")
+    torch.save({"model_state_dict": nopref_actor.state_dict(), "lambda_dual": lam_nopref}, nopref_policy_path)
+    torch.save({"model_state_dict": nopref_q.state_dict()}, nopref_q_path)
+    torch.save({"model_state_dict": nopref_f.state_dict()}, nopref_f_path)
+    print(f"✓ Saved No-Pref ablation artifacts: {nopref_policy_path}")
 
     # Stage 8: Edge Deployment Optimization (ONNX, INT8 & Latency)
     print("\n[Stage 8/9] Exporting ONNX Runtime Graph, INT8 Quantization & Edge Benchmark...")
-    onnx_path = export_policy(agent.actor, output_path=os.path.join(deploy_dir, "policy_edge.onnx"))
-    q_policy = apply_int8_quantization(agent.actor, save_path=os.path.join(deploy_dir, "policy_quantized_int8.pt"))
-    compare_quantization_performance(agent.actor, q_policy, num_samples=50)
+    onnx_path = export_policy(safe_actor, output_path=os.path.join(deploy_dir, "policy_edge.onnx"))
+    q_policy = apply_int8_quantization(safe_actor, save_path=os.path.join(deploy_dir, "policy_quantized_int8.pt"))
+    compare_quantization_performance(safe_actor, q_policy, num_samples=50)
     latency_stats = benchmark_end_to_end_latency(num_cycles=200)
 
     # Stage 9: Consolidated Multi-Episode Evaluation

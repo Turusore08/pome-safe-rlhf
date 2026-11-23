@@ -184,7 +184,7 @@ def run_synthetic_audit() -> Dict[str, Dict[str, float]]:
     # Plot 6-panel comparison figure
     fig, axes = plt.subplots(2, 3, figsize=(16, 9.5), dpi=160)
     fig.suptitle(
-        "Audit Distribusi & Pola Temporal: Data Riil (K1–K16 In-Dist) vs DataSintesis Lama vs DataSintesis v2 (Calibrated UDE+PETS)",
+        "Audit Distribusi & Pola Temporal: Data Riil (K1–K16 In-Dist) vs DataSintesis Lama vs DataSintesis v3 (Calibrated UDE + PyTorch PETS)",
         fontsize=13,
         fontweight="bold",
         y=0.98,
@@ -218,7 +218,7 @@ def run_synthetic_audit() -> Dict[str, Dict[str, float]]:
         ax.plot(days_grid, r_med, color="#1b5e20", lw=2.3, label="Data Riil K1–K16 (Median)")
         ax.fill_between(days_grid, r_q25, r_q75, color="#4caf50", alpha=0.18, label="Data Riil IQR [Q25–Q75]")
         ax.plot(days_grid, leg_med, color="#d32f2f", lw=2.0, ls="--", label="DataSintesis Lama (Mentor Baseline)")
-        ax.plot(days_grid, v2_med, color="#0d47a1", lw=2.2, label="DataSintesis v2 + PETS (Calibrated)")
+        ax.plot(days_grid, v2_med, color="#0d47a1", lw=2.2, label="DataSintesis v3 + PyTorch PETS")
         ax.fill_between(days_grid, v2_q25, v2_q75, color="#2196f3", alpha=0.15)
         ax.axhline(lim_val, color="#ff6f00", ls=":", lw=1.4, label=lim_lbl)
         ax.set_title(title, fontsize=10.5, fontweight="bold")
@@ -253,7 +253,7 @@ def run_synthetic_audit() -> Dict[str, Dict[str, float]]:
             np.linspace(0, 1, len(v2_all)),
             color="#0d47a1",
             lw=2.2,
-            label=f"DataSintesis v2 (W1={audit_results[sc]['w1_norm_v2']:.2f})",
+            label=f"DataSintesis v3 (W1={audit_results[sc]['w1_norm_v2']:.2f})",
         )
         ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_ylabel("Probabilitas Kumulatif F(x)")

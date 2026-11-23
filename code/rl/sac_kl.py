@@ -241,7 +241,7 @@ class SACKLAgent(nn.Module):
         """Proportional adaptive controller for KL penalty coefficient beta."""
         err = float(np.clip((current_kl / max(1e-4, self.target_kl)) - 1.0, -0.2, 0.2))
         k_beta = 0.05
-        self.kl_beta = float(np.clip(self.kl_beta * (1.0 + k_beta * err), 0.05, 5.0))
+        self.kl_beta = float(np.clip(self.kl_beta * (1.0 + k_beta * err), 0.002, 5.0))
 
     @property
     def primary_reward_critic(self) -> RewardCritic:

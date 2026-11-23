@@ -75,6 +75,55 @@ class _SlicedOfflineDataset(Dataset):
         }
 
 
+def _relabel_offline_rewards(
+    sliced_ds: _SlicedOfflineDataset,
+    tri_reward: Any,
+    reward_mode: str,
+    cost_weight: float = 1.0,
+) -> None:
+    """
+    Relabels offline transition rewards in-place using the trained Bradley-Terry
+    preference ensemble so Cal-QL and SAC-KL offline replay actually reflect r_pref / r_hybrid.
+    """
+    if tri_reward is None or getattr(tri_reward, "ensemble", None) is None:
+        return
+    if reward_mode not in ("pref", "hybrid"):
+        return
+
+    s = sliced_ds.states
+    tss = s[:, 36]
+    biomass_est = torch.clamp(tss * 0.00045, 0.1, 2.5)
+    s10 = torch.stack(
+        [
+            s[:, 0],    # cod
+            s[:, 12],   # bod
+            s[:, 24],   # toc
+            tss,        # tss
+            s[:, 60],   # ph
+            s[:, 72],   # do
+            s[:, 84],   # tds
+            s[:, 96],   # nh3
+            s[:, 108],  # water_temp
+            biomass_est,
+        ],
+        dim=-1,
+    ).float()
+
+    dev = getattr(tri_reward, "dev", torch.device("cpu"))
+    with torch.no_grad():
+        mu_pref, _ = tri_reward.ensemble(
+            s10.to(dev),
+            sliced_ds.actions.float().to(dev),
+        )
+        mu_pref = mu_pref.detach().to(sliced_ds.rewards.device).float()
+
+    if reward_mode == "pref":
+        sliced_ds.rewards = (mu_pref - 50.0 * sliced_ds.violations) * float(cost_weight)
+    else:
+        alpha_val = float(getattr(tri_reward, "alpha", 1.0))
+        sliced_ds.rewards = sliced_ds.rewards + (alpha_val * mu_pref) * float(cost_weight)
+
+
 class _ValueNetwork(nn.Module):
     """State value function V(s) for PPO (GAE baseline) and IQL (expectile regression)."""
 
@@ -224,6 +273,7 @@ def evaluate_policy_on_bioreactor(
     use_vision: bool = True,
     seed: Optional[int] = None,
     initial_state: Optional[Dict[str, float]] = None,
+    vision_encoder: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
     Executes a closed-loop episode rollout in POMEReactorEnv under authentic algorithm semantics.
@@ -236,6 +286,7 @@ def evaluate_policy_on_bioreactor(
         seed=seed if seed is not None else 42,
         max_steps=eff_max_steps,
         decision_horizon_hours=decision_horizon_hours,
+        vision_encoder=vision_encoder,
     )
     reset_opts = {"initial_state": initial_state} if initial_state is not None else None
     obs, _ = env.reset(seed=seed, options=reset_opts)
@@ -305,6 +356,11 @@ def evaluate_policy_on_bioreactor(
     total_cost = float(actuation["total_cost_idr"])
     viol_rate_pct = float(np.mean(step_violations) * 100.0) if step_violations else 0.0
     had_violation = bool(any(v > 0 for v in step_violations))
+    if len(acts_arr) > 1:
+        norm_acts = acts_arr / np.maximum(ACTION_HIGH_NP - ACTION_LOW_NP, 1e-6)
+        mean_action_chatter = float(np.mean(np.abs(np.diff(norm_acts, axis=0))))
+    else:
+        mean_action_chatter = 0.0
 
     # Regulatory treatment gate (untreated dumping cannot score high economic/safety scores)
     treatment_gate = float(np.clip(cod_rem / 50.0, 0.0, 1.0))
@@ -331,6 +387,7 @@ def evaluate_policy_on_bioreactor(
         "intervention_count": int(intervention_count),
         "steps": len(action_history),
         "mean_latency_ms": float(np.mean(latencies_ms)) if latencies_ms else 0.0,
+        "mean_action_chatter": mean_action_chatter,
         "pareto_score": pareto_score,
         "cod_trajectory": [float(s["cod"]) for s in state_history],
         "ph_trajectory": [float(s["ph"]) for s in state_history],
@@ -351,6 +408,7 @@ def train_algorithm_agent(
     seed: int = 42,
     tri_reward=None,
     reward_mode: str = "rig",
+    domain_randomize: Optional[bool] = None,
 ) -> Tuple[HurdlePolicy, RewardCritic, FailureCriticEnsemble, Dict[str, List[float]]]:
     """
     Trains one of 9 genuinely distinct algorithms on `dataset` (+ online POMEReactorEnv where applicable):
@@ -370,6 +428,7 @@ def train_algorithm_agent(
     p = params or {}
 
     algo = algorithm.lower().strip()
+    use_dr = bool(p.get("domain_randomize", False)) if domain_randomize is None else bool(domain_randomize)
     cost_weight = float(p.get("cost_weight", 1.0))
     horizon_h = float(p.get("decision_horizon_hours", 6.0))
     safety_budget = float(p.get("safety_budget", 0.10))
@@ -384,6 +443,8 @@ def train_algorithm_agent(
     ensemble_m = 1 if algo == "lagrangian_sac" else int(p.get("ensemble_size_m", 4))
 
     sliced_ds = _SlicedOfflineDataset(dataset, state_dim=state_dim, cost_weight=cost_weight)
+    if tri_reward is not None and reward_mode in ("pref", "hybrid"):
+        _relabel_offline_rewards(sliced_ds, tri_reward, reward_mode, cost_weight=cost_weight)
     history: Dict[str, List[float]] = {
         "iterations": [],
         "return_mean": [],
@@ -796,14 +857,25 @@ def train_algorithm_agent(
     buf.load_offline_data(sliced_ds)
 
     steps_target = int(p.get("steps_online", 3000))
-    n_eps = 5 if quick_mode else max(6, min(24, max(6, steps_target // 160)))
+    n_eps = 5 if quick_mode else max(6, min(36, max(6, steps_target // 160)))
     ep_steps = 32 if quick_mode else 64
     env = POMEReactorEnv(seed=seed, max_steps=ep_steps, decision_horizon_hours=horizon_h)
+    train_rng = np.random.default_rng(seed + 5000)
 
     recent_c_losses = []
     pre_crash_indices = []
     for ep in range(1, n_eps + 1):
-        obs, _ = env.reset(seed=seed + ep)
+        reset_opts = None
+        if use_dr and ep >= 2 and train_rng.random() < 0.75:
+            reset_opts = {
+                "initial_state": {
+                    "cod": float(np.clip(train_rng.uniform(2400.0, 6600.0), 2200.0, 6800.0)),
+                    "ph": float(np.clip(train_rng.uniform(6.1, 8.4), 5.9, 8.6)),
+                    "dissolved_oxygen": float(np.clip(train_rng.uniform(0.3, 3.0), 0.25, 3.5)),
+                    "biomass": float(np.clip(train_rng.uniform(0.08, 0.48), 0.06, 0.55)),
+                }
+            }
+        obs, _ = env.reset(seed=seed + ep, options=reset_opts)
         ep_viol = False
         ep_start_ptr = buf.on_ptr
         ep_len = 0
@@ -820,9 +892,13 @@ def train_algorithm_agent(
                     a_t, _ = agent.actor.sample(s_t, deterministic=False)
                     a_t = a_t.squeeze(0)
             a_np = np.clip(a_t.cpu().numpy(), ACTION_LOW_NP, ACTION_HIGH_NP).astype(np.float32)
-            if ras_sel is not None and ep <= 2 and np.random.rand() < 0.25:
-                dim = int(np.random.choice([0, 1, 3, 4]))
-                a_np[dim] = float(np.random.uniform(ACTION_LOW_NP[dim], ACTION_HIGH_NP[dim]))
+            if ras_sel is not None and ep <= 10 and train_rng.random() < 0.35:
+                if env.current_state.get("ph", 7.0) > 8.0 and train_rng.random() < 0.70:
+                    a_np[4] = 0.0
+                    a_np[0] = float(train_rng.uniform(4.8, 6.0))
+                else:
+                    dim = int(train_rng.choice([0, 1, 3, 4]))
+                    a_np[dim] = float(train_rng.uniform(ACTION_LOW_NP[dim], ACTION_HIGH_NP[dim]))
 
             s_curr_dict = dict(env.current_state)
             s_curr_dict["biomass"] = float(env.biomass)
@@ -836,10 +912,10 @@ def train_algorithm_agent(
 
             eff_r = float(r)
             if tri_reward is not None and reward_mode in ("pref", "hybrid"):
-                _, r_p, r_h = tri_reward.evaluate(s_curr_dict, a_np, s_next_dict)
-                eff_r = float(r_p - 50.0 * v_flag) if reward_mode == "pref" else float(r_h)
+                _, r_p, _ = tri_reward.evaluate(s_curr_dict, a_np, s_next_dict)
+                eff_r = float(r_p - 50.0 * v_flag) if reward_mode == "pref" else float(r + float(tri_reward.alpha) * r_p)
 
-            buf.add_online(s_np, a_np, eff_r * cost_weight, obs_next[:state_dim], float(done), v_flag)
+            buf.add_online(s_np, a_np, eff_r * cost_weight, obs_next[:state_dim], float(term), v_flag)
             ep_len += 1
             obs = obs_next
 
@@ -1006,6 +1082,8 @@ def run_full_evaluation(
 
     policy = HurdlePolicy(state_dim=224, action_dim=5).to(device)
     _load_checkpoint_strict(policy, policy_path, ["model_state_dict", "policy_state_dict"])
+    ckpt_pol = torch.load(policy_path, map_location="cpu", weights_only=False)
+    eval_lam = float(np.clip(ckpt_pol.get("lambda_dual", 2.0), 2.0, 8.0)) if isinstance(ckpt_pol, dict) else 2.0
 
     q_critic = RewardCritic(state_dim=224, action_dim=5).to(device)
     _load_checkpoint_strict(q_critic, reward_critic_path, ["model_state_dict", "q_state_dict", "critic_state_dict"])
@@ -1024,7 +1102,7 @@ def run_full_evaluation(
             reward_critic=q_critic,
             failure_ensemble=failure_ensemble,
             num_candidates=16,
-            lambda_dual=2.0,
+            lambda_dual=eval_lam,
             safety_budget=0.10,
             gate_threshold=0.50,
             device=device,

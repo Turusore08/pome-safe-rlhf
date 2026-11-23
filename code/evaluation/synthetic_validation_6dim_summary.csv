@@ -1,0 +1,17 @@
+dimension,metric,legacy,calibrated_v3,real_or_target
+Dim 1: Marginal Fidelity,Mean Norm-W1 (9 States),0.6323,0.1395,0.0 (Ideal)
+Dim 1: Marginal Fidelity,Mean KS Statistic (9 States),0.3369,0.1031,0.0 (Ideal)
+Dim 1: pH Specific Fidelity,pH Norm-W1 / KS,0.2681,0.1607,< Legacy
+Dim 2: Multivariate Joint,9x9 Correlation Frobenius Norm,1.3665,1.6293,0.0 (Ideal)
+Dim 2: Multivariate Joint,Correlation Sign Agreement (%),82.6,91.3,100.0%
+Dim 2: Multivariate Joint,RBF MMD^2 (Standardized 9-Dim),0.1279,0.0123,0.0 (Ideal)
+Dim 2: Multivariate Joint,2D PCA Centroid Distance,1.5501,0.2313,0.0 (Ideal)
+Dim 3: Temporal & Spectral,Mean Lag-1/6/24 ACF MAE,0.3893,0.0619,0.0 (Ideal)
+Dim 3: Temporal & Spectral,Mean Hourly |Delta 1h| Log2 Ratio Err,3.952,0.4945,0.0 (1.0x)
+Dim 3: Temporal & Spectral,Mean Day 0-14 Standardized DTW,0.2118,0.0552,0.0 (Ideal)
+Dim 4: TimeGAN Discriminator,5-Fold LogReg |AUC - 0.5|,0.5,0.3876,0.0 (AUC=0.5)
+Dim 4: TimeGAN Discriminator,5-Fold RandomForest |AUC - 0.5|,0.5,0.4708,0.0 (AUC=0.5)
+Dim 5: Downstream Utility,TSTR 1-Step Dynamics R^2 (State+Action),N/A,0.752,TRTR=0.8421
+Dim 5: Downstream Utility,TSTR Policy Imitation Norm-MAE,N/A,0.2102,TRTR=0.1234
+Dim 6: Physics & Causality,BOD/COD & TOC/COD Parity,0.500 / 0.316,0.500 / 0.316,0.500 / 0.316
+Dim 6: Physics & Causality,All Laws + 4 Counterfactual Probes Pass,False,True,True (7/7 Deltas > 0)

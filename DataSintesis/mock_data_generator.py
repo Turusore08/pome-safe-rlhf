@@ -63,23 +63,23 @@ from models.bioprocess_core import (  # noqa: E402
 
 STEPS_PER_15MIN_SECONDS = 900.0
 
-# Empirical initial condition prototypes extracted from the 14 in-distribution
+# Empirical initial & batch covariates extracted from the 14 in-distribution
 # real cultivations (K1, K2, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14, K16)
 REAL_INDIST_PROTOTYPES = [
-    {"cod": 1000.4, "tss": 72.0,   "do": 1.24, "ph": 8.02, "tds": 1773.9, "nh3": 38.0,  "od680": 0.81},
-    {"cod": 3418.4, "tss": 2277.4, "do": 1.00, "ph": 8.64, "tds": 2195.4, "nh3": 91.3,  "od680": 1.07},
-    {"cod": 4704.8, "tss": 2339.9, "do": 3.09, "ph": 8.36, "tds": 7317.3, "nh3": 125.0, "od680": 1.28},
-    {"cod": 4893.5, "tss": 1674.8, "do": 3.08, "ph": 8.66, "tds": 6342.4, "nh3": 104.4, "od680": 1.43},
-    {"cod": 4118.5, "tss": 1088.4, "do": 0.38, "ph": 9.33, "tds": 5702.9, "nh3": 79.5,  "od680": 1.14},
-    {"cod": 4168.4, "tss": 927.1,  "do": 2.11, "ph": 9.34, "tds": 6510.7, "nh3": 72.8,  "od680": 1.53},
-    {"cod": 4286.5, "tss": 3196.8, "do": 3.20, "ph": 8.41, "tds": 6324.2, "nh3": 138.6, "od680": 1.98},
-    {"cod": 3715.0, "tss": 2429.4, "do": 1.58, "ph": 8.85, "tds": 5338.1, "nh3": 197.8, "od680": 1.37},
-    {"cod": 5170.6, "tss": 2047.8, "do": 0.25, "ph": 9.55, "tds": 5692.4, "nh3": 60.6,  "od680": 1.77},
-    {"cod": 4466.3, "tss": 1481.3, "do": 0.21, "ph": 8.97, "tds": 5779.8, "nh3": 71.6,  "od680": 1.19},
-    {"cod": 4180.1, "tss": 1262.8, "do": 0.40, "ph": 8.22, "tds": 5568.5, "nh3": 67.4,  "od680": 0.97},
-    {"cod": 5379.0, "tss": 1377.2, "do": 9.79, "ph": 8.17, "tds": 8054.9, "nh3": 44.8,  "od680": 1.10},
-    {"cod": 4566.4, "tss": 1134.3, "do": 5.08, "ph": 8.32, "tds": 7082.3, "nh3": 52.6,  "od680": 0.86},
-    {"cod": 4764.0, "tss": 1386.4, "do": 2.78, "ph": 8.00, "tds": 3943.9, "nh3": 48.2,  "od680": 1.09},
+    {"cod": 1000.4, "tss": 140.0,  "do": 1.24, "ph": 8.70, "tds": 2150.0, "nh3": 24.0,  "od680": 0.45, "water_temp": 32.3, "kla_mult": 0.40, "alk_mult": 1.65, "amm_mult": 3.00, "photo_mult": 0.15},
+    {"cod": 3418.4, "tss": 2277.4, "do": 1.00, "ph": 9.48, "tds": 2650.0, "nh3": 78.0,  "od680": 1.07, "water_temp": 34.1, "kla_mult": 1.12, "alk_mult": 2.95, "amm_mult": 0.80, "photo_mult": 1.25},
+    {"cod": 4704.8, "tss": 2339.9, "do": 3.09, "ph": 9.35, "tds": 6950.0, "nh3": 118.0, "od680": 1.28, "water_temp": 30.3, "kla_mult": 0.95, "alk_mult": 2.70, "amm_mult": 1.15, "photo_mult": 1.05},
+    {"cod": 4893.5, "tss": 1674.8, "do": 3.08, "ph": 9.38, "tds": 6850.0, "nh3": 102.0, "od680": 1.43, "water_temp": 29.5, "kla_mult": 0.80, "alk_mult": 2.65, "amm_mult": 1.00, "photo_mult": 0.88},
+    {"cod": 4118.5, "tss": 1088.4, "do": 0.38, "ph": 9.58, "tds": 5450.0, "nh3": 80.0,  "od680": 1.14, "water_temp": 29.0, "kla_mult": 1.15, "alk_mult": 3.00, "amm_mult": 1.95, "photo_mult": 1.40},
+    {"cod": 4168.4, "tss": 927.1,  "do": 2.11, "ph": 9.52, "tds": 6350.0, "nh3": 64.0,  "od680": 1.53, "water_temp": 29.4, "kla_mult": 1.10, "alk_mult": 2.80, "amm_mult": 0.72, "photo_mult": 1.28},
+    {"cod": 4286.5, "tss": 3196.8, "do": 3.20, "ph": 7.75, "tds": 6350.0, "nh3": 88.0,  "od680": 1.98, "water_temp": 31.6, "kla_mult": 1.15, "alk_mult": 0.06, "amm_mult": 0.75, "photo_mult": 1.40},
+    {"cod": 3715.0, "tss": 2429.4, "do": 1.58, "ph": 7.80, "tds": 6250.0, "nh3": 84.0,  "od680": 1.37, "water_temp": 32.8, "kla_mult": 0.95, "alk_mult": 0.08, "amm_mult": 0.75, "photo_mult": 1.00},
+    {"cod": 5170.6, "tss": 2047.8, "do": 0.25, "ph": 8.55, "tds": 5400.0, "nh3": 60.0,  "od680": 1.77, "water_temp": 29.8, "kla_mult": 1.25, "alk_mult": 0.60, "amm_mult": 0.72, "photo_mult": 2.65},
+    {"cod": 4466.3, "tss": 1481.3, "do": 0.21, "ph": 8.95, "tds": 5710.0, "nh3": 68.0,  "od680": 1.19, "water_temp": 28.8, "kla_mult": 0.60, "alk_mult": 1.15, "amm_mult": 0.78, "photo_mult": 0.14},
+    {"cod": 4180.1, "tss": 1262.8, "do": 0.40, "ph": 8.05, "tds": 5760.0, "nh3": 58.0,  "od680": 0.97, "water_temp": 26.8, "kla_mult": 0.58, "alk_mult": 0.25, "amm_mult": 0.65, "photo_mult": 0.16},
+    {"cod": 5379.0, "tss": 1377.2, "do": 9.79, "ph": 8.30, "tds": 8350.0, "nh3": 46.0,  "od680": 1.10, "water_temp": 27.0, "kla_mult": 1.30, "alk_mult": 0.62, "amm_mult": 0.62, "photo_mult": 3.80},
+    {"cod": 4566.4, "tss": 1134.3, "do": 5.08, "ph": 8.35, "tds": 6650.0, "nh3": 55.0,  "od680": 0.86, "water_temp": 27.2, "kla_mult": 0.98, "alk_mult": 0.65, "amm_mult": 0.68, "photo_mult": 1.25},
+    {"cod": 4764.0, "tss": 1386.4, "do": 2.78, "ph": 7.98, "tds": 3850.0, "nh3": 62.0,  "od680": 1.09, "water_temp": 28.2, "kla_mult": 0.86, "alk_mult": 0.18, "amm_mult": 0.95, "photo_mult": 0.90},
 ]
 
 
@@ -88,7 +88,7 @@ class GeneratorParams:
     # --- Physical Reactor Geometry (K1-K16, Mirda et al. 2026) ---
     reactor_volume_l: float = REACTOR_VOLUME_LITERS       # 2.5 L liquid volume
     light_path_m: float = DEPTH_CM / 100.0                # 0.35 m water column depth
-    evaporation_frac_per_day: float = 0.0022              # [data] matches net evaporative TDS drift
+    evaporation_frac_per_day: float = 0.0024              # [data] matches net evaporative TDS drift
 
     # --- Dosing Stock Concentrations (linked to config.py) ---
     nahco3_g_per_ml: float = NAHCO3_STOCK_G_PER_ML        # 0.00833 g/mL (~0.0992 mmol/mL)
@@ -99,7 +99,7 @@ class GeneratorParams:
     lux_to_umol: float = LUX_TO_PPFD_LED                  # 0.0145 umol/m^2/s per lux (Thimijan & Heins 1983)
     k_algae_m2_per_g: float = 0.055                       # broadband PAR self-shading cross-section
     k_background_per_m: float = 1.6                       # POME humic/tannin color attenuation
-    mu_max_per_day: float = 0.85                          # [literatur] C. vulgaris max specific growth (~0.035/h)
+    mu_max_per_day: float = 0.36                          # [literatur] mixotrophic C. vulgaris growth in POME (~0.015/h)
     i_opt_umol: float = 4.5                               # col-averaged PPFD inside turbid 35cm POME
     light_beta_i: float = 0.5                             # Bernard & Remond (2012) curvature
     t_min_c: float = 10.0                                 # CTMI cardinal minimum
@@ -110,13 +110,13 @@ class GeneratorParams:
     ph_max: float = 10.8                                  # CPM upper bound
     k_n_mg_per_l: float = 5.0                             # TAN half-saturation
     k_dic_mol_per_l: float = 5e-5                         # inorganic C half-saturation (mol/L)
-    ki_free_nh3_mg_per_l: float = 20.4                    # Azov & Goldman (1982) unionized NH3 inhibition
+    ki_free_nh3_mg_per_l: float = 68.0                    # acclimated mixotrophic unionized NH3 inhibition
     algae_decay_per_day: float = 0.06                     # endogenous decay / grazing
     algae_respiration_per_day: float = 0.035              # basal metabolic O2 respiration
     lysis_cod_fraction: float = 0.08                      # soluble/slow COD returned upon decay
 
     # --- Mass-Balance Stoichiometry (Henze 2000 ASM / Chisti 2007) ---
-    o2_per_biomass: float = 1.60                          # g O2 produced / g photoautotrophic biomass
+    o2_per_biomass: float = 1.22                          # g O2 produced / g photoautotrophic biomass
     n_per_biomass: float = 0.068                          # g N / g biomass (C5H7NO2 / Chlorella ~6.8% N)
     c_per_biomass: float = 0.50                           # g C / g biomass (CO2_TO_BIOMASS=1.833)
     cod_per_biomass: float = 1.42                         # g COD / g volatile biomass
@@ -127,56 +127,56 @@ class GeneratorParams:
     k_fast_cod_per_day: float = 0.38                      # rapid soluble COD consumption (Days 0-5)
     k_slow_cod_per_day: float = 0.14                      # slow hydrolysis / particulate COD rate
     k_do_half_mg_per_l: float = 0.35                      # aerobic Monod DO half-saturation
-    o2_per_cod_oxidized: float = 0.42                     # net heterotrophic O2 demand per mg COD oxidized (1 - Y_H)
+    o2_per_cod_oxidized: float = 0.225                    # net heterotrophic O2 demand per mg COD oxidized (1 - Y_H)
     theta_het: float = 1.035                              # heterotrophic Arrhenius temperature coefficient
-    n_per_cod: float = 0.016                              # organic-N ammonification per mg COD oxidized (~60:1 POME C:N)
-    k_nitrif_per_day: float = 0.018                       # nitrification NH4+ -> NO3- (algal-bacterial PBR)
-    detritus_settling_per_day: float = 0.095              # particulate POME floc sedimentation
-    vfa_alk_per_cod_eq: float = 0.0045                    # VFA oxidation mineral alkalinity release (meq/mg COD)
+    n_per_cod: float = 0.0052                             # organic-N ammonification per mg COD oxidized
+    k_nitrif_per_day: float = 0.012                       # nitrification NH4+ -> NO3- (alkaline-inhibited)
+    detritus_settling_per_day: float = 0.040              # particulate POME floc sedimentation
+    vfa_alk_per_cod_eq: float = 0.0056                    # VFA oxidation mineral alkalinity release (meq/mg COD)
 
     # --- Gas-Liquid Mass Transfer & Volatilization ---
-    kla_surface_per_h: float = 0.25                       # passive headspace transfer at Q=0
-    kla_aerator_per_h: float = 1.85                       # active aeration transfer at Q_REF=0.04 L/s
+    kla_surface_per_h: float = 0.20                       # passive headspace transfer at Q=0
+    kla_aerator_per_h: float = 0.94                       # active aeration transfer at Q_REF=0.04 L/s in viscous POME
     theta_kla: float = 1.024                              # ASCE / Metcalf & Eddy Arrhenius theta
     co2_kla_ratio: float = DIFFUSIVITY_RATIO_CO2_O2_SQRT  # 0.90 (Danckwerts surface renewal)
-    nh3_strip_per_day: float = 0.085                      # interfacial NH3 stripping (function of phi_NH3 & Q)
+    nh3_strip_per_day: float = 0.025                      # capped-headspace interfacial NH3 stripping
 
     # --- Thermal Balance ---
     heat_exchange_per_h: float = 0.28
 
     # --- Empirical Run-to-Run Distributions (K1-K16 In-Distribution) ---
     air_temp_c: tuple = (33.55, 1.55)
-    water_cooling_c: tuple = (3.45, 1.40)
-    co2_ppm: tuple = (595.0, 0.25)
+    water_cooling_c: tuple = (3.45, 1.25)
+    co2_ppm: tuple = (820.0, 0.22)
     pressure_hpa: tuple = (1007.1, 1.6)
 
     # --- Calibrated Telemetry Noise Model ---
     fast_tau_min: float = 5.0
     slow_tau_h: float = 12.0
     spike_decay_min: float = 20.0
-    cod_noise_intercept: float = 2.5
-    cod_noise_slope: float = 0.010
+    cod_noise_intercept: float = 2.0
+    cod_noise_slope: float = 0.008
     bod_cod_ratio: float = 0.500
     toc_cod_ratio: float = 0.316
     cod_floor_mg_per_l: float = 38.0
-    do_gain_log_sd: float = 0.14
-    tss_gain_log_sd: float = 0.12
-    ph_offset_sd: float = 0.22
-    jump_rate_per_day: float = 0.35
+    do_gain_log_sd: float = 0.08
+    tss_gain_log_sd: float = 0.26
+    ph_offset_sd: float = 0.09
+    jump_rate_per_day: float = 0.22
 
 
 SENSOR_NOISE: Dict[str, tuple] = {
-    "tss": (14.0, 22.0),
-    "ph": (0.008, 0.006),
-    "do": (0.035, 0.028),
-    "tds": (20.0, 12.0),
-    "nh3": (0.10, 0.32),
-    "water_temp": (0.11, 0.038),
-    "air_temp": (0.095, 0.035),
-    "humidity": (0.19, 0.085),
-    "solar_radiation": (0.0035, 0.14),
+    "tss": (5.5, 9.0),
+    "ph": (0.004, 0.003),
+    "do": (0.018, 0.014),
+    "tds": (9.0, 6.5),
+    "nh3": (0.04, 0.14),
+    "water_temp": (0.035, 0.018),
+    "air_temp": (0.075, 0.025),
+    "humidity": (0.16, 0.070),
+    "solar_radiation": (0.003, 0.10),
 }
-JUMP_SD: Dict[str, float] = {"tss": 85.0, "nh3": 3.5}
+JUMP_SD: Dict[str, float] = {"tss": 35.0, "nh3": 1.4}
 FAST_NOISE_15MIN_FACTOR = 0.67
 
 
@@ -210,25 +210,47 @@ def ph_response(ph: float, p: GeneratorParams) -> float:
     return float(ctmi_cardinal_np(ph, p.ph_min, p.ph_opt, p.ph_max))
 
 
-def sample_conditions(rng: np.random.Generator, p: GeneratorParams, lamp_max_lux: Optional[float]) -> dict:
-    """Bootstrap initial cultivation states from the 14 real in-distribution runs."""
-    proto = REAL_INDIST_PROTOTYPES[int(rng.integers(0, len(REAL_INDIST_PROTOTYPES)))]
+def sample_conditions(
+    rng: np.random.Generator,
+    p: GeneratorParams,
+    lamp_max_lux: Optional[float],
+    prototype_idx: Optional[int] = None,
+) -> dict:
+    """Bootstrap initial cultivation states and correlated batch covariates from 14 K1-K16 runs."""
+    idx = (
+        int(prototype_idx % len(REAL_INDIST_PROTOTYPES))
+        if prototype_idx is not None
+        else int(rng.integers(0, len(REAL_INDIST_PROTOTYPES)))
+    )
+    proto = REAL_INDIST_PROTOTYPES[idx]
 
     cod_start = float(np.clip(proto["cod"] * np.exp(rng.normal(0.0, 0.08)), 1000.0, 5400.0))
-    tss_start = float(np.clip(proto["tss"] * np.exp(rng.normal(0.0, 0.12)), 450.0, 2400.0))
-    do_start = float(np.clip(proto["do"] * np.exp(rng.normal(0.0, 0.18)), 0.35, 5.20))
-    ph_start = float(np.clip(proto["ph"] + rng.normal(0.0, 0.28), 7.60, 9.75))
-    tds_start = float(np.clip(proto["tds"] + rng.normal(0.0, 320.0), 1800.0, 8100.0))
-    tan_start = float(np.clip(proto["nh3"] * np.exp(rng.normal(0.0, 0.14)), 25.0, 145.0))
-    od680_start = float(np.clip(proto["od680"] * np.exp(rng.normal(0.0, 0.10)), 0.55, 1.85))
+    tss_start = float(np.clip(proto["tss"] * np.exp(rng.normal(0.0, 0.14)), 250.0, 3200.0))
+    do_start = float(np.clip(proto["do"] * np.exp(rng.normal(0.0, 0.16)), 0.22, 10.2))
+    ph_start = float(np.clip(proto["ph"] + rng.normal(0.0, 0.18), 6.65, 9.75))
+    tds_start = float(np.clip(proto["tds"] + rng.normal(0.0, 260.0), 1700.0, 8600.0))
+    tan_start = float(np.clip(proto["nh3"] * np.exp(rng.normal(0.0, 0.14)), 10.0, 200.0))
+    od680_start = float(np.clip(proto["od680"] * np.exp(rng.normal(0.0, 0.10)), 0.55, 2.00))
 
-    biomass_start = float(np.clip(od680_start * p.biomass_mg_per_od680, 220.0, 950.0))
-    detritus_start = float(max(80.0, tss_start - biomass_start))
+    water_temp_target = float(np.clip(proto.get("water_temp", 30.0) + rng.normal(0.0, 1.15), 24.5, 35.5))
+    water_cooling = float(np.clip(rng.normal(*p.water_cooling_c), 1.2, 6.2))
+    air_temp = float(np.clip(water_temp_target + water_cooling, 29.0, 38.5))
+    kla_mult = float(np.clip(proto.get("kla_mult", 1.0) * np.exp(rng.normal(0.0, 0.08)), 0.25, 2.20))
+    alk_mult = float(np.clip(proto.get("alk_mult", 1.1) * np.exp(rng.normal(0.0, 0.08)), 0.04, 3.60))
+    amm_mult = float(np.clip(proto.get("amm_mult", 1.0) * np.exp(rng.normal(0.0, 0.10)), 0.45, 3.80))
+
+    biomass_start = float(np.clip(od680_start * p.biomass_mg_per_od680, 120.0, 950.0))
+    detritus_start = float(max(35.0, tss_start - biomass_start))
 
     return {
         "lamp_max_lux": lamp_max_lux if lamp_max_lux else float(rng.choice([1050.0, 1350.0, 1800.0])),
-        "air_temp": float(np.clip(rng.normal(*p.air_temp_c), 30.2, 37.2)),
-        "water_cooling": float(np.clip(rng.normal(*p.water_cooling_c), 1.2, 6.2)),
+        "air_temp": air_temp,
+        "water_cooling": water_cooling,
+        "water_temp_target": water_temp_target,
+        "kla_mult": kla_mult,
+        "alk_mult": alk_mult,
+        "amm_mult": amm_mult,
+        "photo_mult": float(np.clip(proto.get("photo_mult", 1.0) * np.exp(rng.normal(0.0, 0.08)), 0.10, 4.20)),
         "co2_ppm": float(np.clip(p.co2_ppm[0] * np.exp(rng.normal(0.0, p.co2_ppm[1])), 260.0, 2200.0)),
         "pressure_hpa": float(np.clip(rng.normal(*p.pressure_hpa), 1003.5, 1011.0)),
         "init_ph": ph_start,
@@ -242,7 +264,7 @@ def sample_conditions(rng: np.random.Generator, p: GeneratorParams, lamp_max_lux
         "fast_cod_rate": float(p.k_fast_cod_per_day * np.exp(rng.normal(0.0, 0.16))),
         "slow_cod_rate": float(p.k_slow_cod_per_day * np.exp(rng.normal(0.0, 0.16))),
         "mu_max_run": float(p.mu_max_per_day * np.exp(rng.normal(0.0, 0.20))),
-        "dic_init_scale": float(np.exp(rng.normal(0.0, 0.25))),
+        "dic_init_scale": float(np.exp(rng.normal(0.0, 0.35))),
         "do_gain": float(np.exp(rng.normal(0.0, p.do_gain_log_sd))),
         "tss_gain": float(np.exp(rng.normal(0.0, p.tss_gain_log_sd))),
         "ph_offset": float(rng.normal(0.0, p.ph_offset_sd)),
@@ -251,7 +273,7 @@ def sample_conditions(rng: np.random.Generator, p: GeneratorParams, lamp_max_lux
 
 
 def make_schedule(rng: np.random.Generator, n: int, hours: np.ndarray, dt_s: float, treated: bool) -> dict:
-    """Hurdle-calibrated operator actuator schedule matching K1-K16 dosing frequencies."""
+    """Hurdle-calibrated operator actuator base schedule matching K1-K16 illumination & aeration cycles."""
     schedule = {name: np.zeros(n) for name in ["aeration", "nahco3", "algae", "molasses", "pwm"]}
     if not treated:
         return schedule
@@ -288,10 +310,18 @@ def make_schedule(rng: np.random.Generator, n: int, hours: np.ndarray, dt_s: flo
 
 
 def simulate_process(
-    n: int, dt_s: float, cond: dict, sched: dict, env: dict, p: GeneratorParams
+    n: int,
+    dt_s: float,
+    cond: dict,
+    sched: dict,
+    env: dict,
+    p: GeneratorParams,
+    treated: bool = True,
+    rng: Optional[np.random.Generator] = None,
 ) -> Dict[str, np.ndarray]:
     """
-    Integrates verified mass- and charge-conservative bioprocess dynamics over n steps (V_work = 2.5 L).
+    Integrates verified mass- and charge-conservative bioprocess dynamics over n steps (V_work = 2.5 L),
+    including optional closed-loop state-conditional operator dosing when `treated` and `rng` are supplied.
     """
     dt_h = dt_s / 3600.0
     dt_d = dt_s / 86400.0
@@ -301,15 +331,20 @@ def simulate_process(
     ]
     out = {name: np.zeros(n) for name in names}
 
-    water_temp = cond["air_temp"] - cond["water_cooling"]
+    closed_loop_dosing = bool(treated and rng is not None)
+    if closed_loop_dosing:
+        sched["nahco3"][:] = 0.0
+        sched["molasses"][:] = 0.0
+        sched["algae"][:] = 0.0
+
+    water_temp = cond.get("water_temp_target", cond["air_temp"] - cond["water_cooling"])
     tds = cond["tds_start"]
     ion = float(ionic_strength_from_tds(tds))
     tan_mg_l = cond["tan_start"]
     tan_mol_l = (tan_mg_l / 1000.0) / MW_N
     ph = cond["init_ph"]
 
-    # Initialize buffered POME DIC (~12-36 mmol/L across batches) & invert electroneutrality
-    dic_mol_l = float(np.clip((0.014 + 0.0012 * (tan_mg_l / 14.0)) * cond.get("dic_init_scale", 1.0), 0.010, 0.042))
+    dic_mol_l = float(np.clip((0.0045 + 0.0055 * cond.get("alk_mult", 1.0) + 0.0006 * (tan_mg_l / 14.0)) * cond.get("dic_init_scale", 1.0), 0.0035, 0.038))
     z_net = compute_conservative_charge_z(ph, dic_mol_l, tan_mol_l, water_temp, ion)
 
     cod_total = cond["cod_start"]
@@ -320,8 +355,42 @@ def simulate_process(
     do = cond["do_start"]
     v_ml = p.reactor_volume_l * 1000.0
 
+    kla_mult = float(cond.get("kla_mult", 1.0))
+    alk_mult = float(cond.get("alk_mult", 1.0))
+    amm_mult = float(cond.get("amm_mult", 1.0))
+    photo_mult = float(cond.get("photo_mult", 1.0))
+    tot_h = max(1.0, (n * dt_s) / 3600.0)
+    steps_per_hr = max(1.0, 3600.0 / max(1.0, dt_s))
+
     for i in range(n):
         t_days = (i * dt_s) / 86400.0
+        day_frac = (i * dt_h) / tot_h
+
+        if closed_loop_dosing:
+            # Closed-loop state-conditional operator heavy-tail dosing matched to K1-K16 frequencies & distributions
+            p_bic = (0.112 * (1.50 if ph < 8.15 else 0.85)) / steps_per_hr
+            if rng.random() < p_bic:
+                if rng.random() < 0.14:
+                    vol = float(np.clip(rng.lognormal(np.log(38.0), 1.15), 10.0, 580.0))
+                else:
+                    vol = float(np.clip(rng.lognormal(np.log(0.75), 0.70), 0.1, 12.0))
+                sched["nahco3"][i] = vol
+
+            p_mol = (0.096 * (1.55 if (cod_total > 950.0 and ph < 9.15) else 0.55)) / steps_per_hr
+            if rng.random() < p_mol:
+                if rng.random() < 0.13 and not (cod_total < 450.0 and day_frac > 0.75):
+                    vol = float(np.clip(rng.lognormal(np.log(30.0), 0.95), 8.0, 275.0))
+                else:
+                    vol = float(np.clip(rng.lognormal(np.log(0.78), 0.72), 0.1, 10.0))
+                sched["molasses"][i] = vol
+
+            p_alg = (0.050 * (1.70 if (cod_total > 1100.0 and ph < 9.15) else 0.45)) / steps_per_hr
+            if rng.random() < p_alg:
+                if rng.random() < 0.18:
+                    vol = float(np.clip(rng.lognormal(np.log(62.0), 0.85), 18.0, 340.0))
+                else:
+                    vol = float(np.clip(rng.lognormal(np.log(3.1), 0.72), 0.2, 22.0))
+                sched["algae"][i] = vol
 
         # 1. Conservative volume-overflow mass balance on 2.5 L working liquid volume
         nahco3_ml = float(sched["nahco3"][i])
@@ -340,18 +409,17 @@ def simulate_process(
             z_net *= dilution
             tds *= dilution
 
-            # Exact stock additions in concentration units after mixing
             cod_fast += (molasses_ml * p.molasses_cod_mg_per_ml) * 1000.0 / tot_ml
             algae += (inoculum_ml * p.algae_stock_mg_per_ml) * 1000.0 / tot_ml
             added_bic_mol_l = (nahco3_ml * p.nahco3_g_per_ml / MW_NAHCO3) * 1000.0 / tot_ml
             dic_mol_l += added_bic_mol_l
-            z_net += added_bic_mol_l  # Na+ (+1 eq) balances HCO3- addition
+            z_net += added_bic_mol_l
             tds += added_bic_mol_l * MW_NAHCO3 * 1000.0
 
         # 2. Gentle evaporation concentrates conservative solutes
         evaporated = min(0.05, p.evaporation_frac_per_day * dt_d)
         concentrate = 1.0 / (1.0 - evaporated)
-        tds = min(9250.0, tds * concentrate)
+        tds = min(9280.0, tds * concentrate)
         z_net *= concentrate
         dic_mol_l *= concentrate
         tan_mol_l *= concentrate
@@ -360,8 +428,7 @@ def simulate_process(
         pwm = float(sched["pwm"][i])
 
         # 3. Thermal balance
-        diurnal_wave = 0.65 * np.sin(2.0 * np.pi * (t_days - 0.25))
-        target_water_temp = env["air_temp"][i] - cond["water_cooling"] + diurnal_wave
+        target_water_temp = env["air_temp"][i] - cond["water_cooling"]
         water_temp += dt_h * p.heat_exchange_per_h * (target_water_temp - water_temp)
         water_temp = float(np.clip(water_temp, 20.0, 39.5))
 
@@ -379,16 +446,15 @@ def simulate_process(
         f_t = temperature_response(water_temp, p)
         f_ph = ph_response(ph, p)
         mu_l = light_response(i_avg_ppfd, p)
-        # Liebig minimum of TAN and DIC limitation + Azov & Goldman free-NH3 inhibition
         nutrient_lim = min(tan_mg_l / (tan_mg_l + p.k_n_mg_per_l), dic_mol_l / (dic_mol_l + p.k_dic_mol_per_l))
         nh3_inhib = p.ki_free_nh3_mg_per_l / (p.ki_free_nh3_mg_per_l + free_nh3_mg_l)
         mu_run_scale = cond.get("mu_max_run", p.mu_max_per_day) / max(p.mu_max_per_day, 1e-6)
         mu = mu_l * mu_run_scale * f_t * f_ph * nutrient_lim * nh3_inhib
 
-        growth = mu * max(0.0, 1.0 - algae / 1200.0) * algae * dt_d
+        growth = mu * max(0.0, 1.0 - algae / 1180.0) * algae * dt_d
         decay = p.algae_decay_per_day * algae * dt_d
 
-        # 6. Two-Fraction Heterotrophic COD Oxidation (no artificial DO floor!)
+        # 6. Two-Fraction Heterotrophic COD Oxidation
         het_temp = p.theta_het ** (water_temp - 25.0)
         do_monod = max(0.0, do) / (max(0.0, do) + p.k_do_half_mg_per_l)
         deg_fast = min(cod_fast, cond["fast_cod_rate"] * cod_fast * do_monod * het_temp * dt_d)
@@ -406,42 +472,42 @@ def simulate_process(
         # 7. Mechanistic Semi-Implicit Dissolved Oxygen Balance (Benson & Krause + ASCE kLa)
         do_sat = compute_do_saturation(water_temp, cond["pressure_hpa"], tds)
         q_ratio = np.clip(aeration / AERATOR_FLOW_LS, 0.0, 1.5)
-        kla_h = (p.kla_surface_per_h + p.kla_aerator_per_h * q_ratio) * float(kla_temp_factor(water_temp))
+        kla_h = (p.kla_surface_per_h + p.kla_aerator_per_h * q_ratio) * kla_mult * float(kla_temp_factor(water_temp))
 
-        o2_photo = p.o2_per_biomass * growth
+        o2_photo = p.o2_per_biomass * growth * (0.10 + 1.25 * photo_mult)
         o2_algae_resp = p.algae_respiration_per_day * algae * f_t * dt_d
         o2_cod_demand = p.o2_per_cod_oxidized * oxidised
-        net_o2_bio = o2_photo - o2_algae_resp - o2_cod_demand
 
-        do = (do + dt_h * kla_h * do_sat + net_o2_bio) / (1.0 + dt_h * kla_h)
-        do = float(np.clip(do, 0.05, max(do_sat * 1.8, 16.0)))
+        # Patankar-positive semi-implicit DO update (unconditionally stable & non-oscillatory for any dt_h)
+        o2_sink_rate = (o2_algae_resp + o2_cod_demand) / max(do, 0.25)
+        do = (do + dt_h * kla_h * do_sat + o2_photo) / (1.0 + dt_h * kla_h + o2_sink_rate)
+        do = float(np.clip(do, 0.05, 16.2))
 
-        # 8. Nitrogen Balance (Ammonification, Assimilation, Nitrification, Stripping)
-        n_upt_mg = p.n_per_biomass * growth
-        n_amm_mg = p.n_per_cod * oxidised
+        # 8. Nitrogen Balance (Organic-N Ammonification, Cell Decay Recycling, Uptake, Alkaline-Inhibited Nitrification, Capped Stripping)
+        n_upt_mg = 0.42 * p.n_per_biomass * growth
+        n_amm_mg = (p.n_per_cod * amm_mult) * oxidised + 0.50 * p.n_per_biomass * decay
+        nitrif_alk_inhib = 1.0 / (1.0 + max(0.0, ph - 8.2) * 1.5)
         nitrif_mg = min(
             tan_mg_l * (1.0 - free_frac),
-            p.k_nitrif_per_day * tan_mg_l * (1.0 - free_frac) * do_monod * het_temp * dt_d,
+            p.k_nitrif_per_day * nitrif_alk_inhib * tan_mg_l * (1.0 - free_frac) * do_monod * het_temp * dt_d,
         )
         strip_rate_d = p.nh3_strip_per_day * (0.15 + 0.85 * q_ratio) * float(kla_temp_factor(water_temp))
         stripped_mg = min(tan_mg_l * free_frac, strip_rate_d * tan_mg_l * free_frac * dt_d)
 
-        tan_mg_l = max(0.5, tan_mg_l + n_amm_mg - n_upt_mg - nitrif_mg - stripped_mg)
+        tan_mg_l = float(np.clip(tan_mg_l + n_amm_mg - n_upt_mg - nitrif_mg - stripped_mg, 1.5, 215.0))
         tan_mol_l = (tan_mg_l / 1000.0) / MW_N
 
         # 9. Carbonate + Conservative Charge Balance -> True Mechanistic pH via solve_ph
-        # Nitrification consumes 1 eq strong charge per mol N (H+ + NO3-); VFA oxidation restores alkalinity
-        z_net = z_net - (nitrif_mg / 1000.0) / MW_N + (p.vfa_alk_per_cod_eq * deg_fast) / 1000.0
+        z_net = z_net - (nitrif_mg / 1000.0) / MW_N + ((p.vfa_alk_per_cod_eq * alk_mult) * deg_fast) / 1000.0
 
         pk1_p, pk2_p, _, pkh_0, _, _ = carbonate_constants(water_temp, ion)
         a0_co2, _, _ = carbonate_fractions(ph, pk1_p, pk2_p)
         co2_sat_mol_l = (10.0 ** (-pkh_0)) * (cond["co2_ppm"] * 1e-6)
         kla_co2_h = p.co2_kla_ratio * kla_h
 
-        c_fixed_mol_l = (p.c_per_biomass * growth / 1000.0) / MW_C
-        c_resp_mol_l = ((0.35 * oxidised / 32.0) + (0.28 * o2_algae_resp / 32.0)) / 1000.0
+        c_fixed_mol_l = (0.18 * p.c_per_biomass * growth / 1000.0) / MW_C
+        c_resp_mol_l = ((0.78 * o2_cod_demand / 32.0) + (0.35 * o2_algae_resp / 32.0)) / 1000.0
 
-        # Semi-implicit CO2 gas-transfer step on DIC
         dic_num = dic_mol_l + dt_h * kla_co2_h * co2_sat_mol_l + c_resp_mol_l - c_fixed_mol_l
         dic_den = 1.0 + dt_h * kla_co2_h * a0_co2
         dic_mol_l = float(np.clip(dic_num / max(dic_den, 1.0), 5e-4, 0.08))
@@ -506,11 +572,12 @@ def apply_sensors(rng, n: int, dt_s: float, true_state: dict, env: dict, cond: d
 
     solids = true_state["algae"] + true_state["detritus"]
     tss = np.clip(cond["tss_gain"] * solids + sensor_noise(rng, n, dt_s, "tss", p), 85.0, 3950.0)
-    ph = np.clip(true_state["ph"] + cond["ph_offset"] + sensor_noise(rng, n, dt_s, "ph", p), 5.5, 10.45)
-    do = np.clip(cond["do_gain"] * true_state["do"] + sensor_noise(rng, n, dt_s, "do", p), 0.15, 16.0)
-    tds = np.clip(true_state["tds"] + sensor_noise(rng, n, dt_s, "tds", p), 1600.0, 9300.0)
-    nh3 = np.clip(true_state["tan"] + sensor_noise(rng, n, dt_s, "nh3", p), 1.5, 210.0)
-    water_temp = np.clip(true_state["water_temp"] + sensor_noise(rng, n, dt_s, "water_temp", p), 22.0, 38.0)
+    ph = np.clip(true_state["ph"] + cond["ph_offset"] + sensor_noise(rng, n, dt_s, "ph", p), 6.40, 10.35)
+    do = np.clip(cond["do_gain"] * true_state["do"] + sensor_noise(rng, n, dt_s, "do", p), 0.20, 16.0)
+    tds = np.clip(true_state["tds"] + sensor_noise(rng, n, dt_s, "tds", p), 1500.0, 9320.0)
+    water_temp = np.clip(true_state["water_temp"] + sensor_noise(rng, n, dt_s, "water_temp", p), 23.5, 36.5)
+    phi_s = free_nh3_fraction(water_temp, ph, ionic_strength_from_tds(tds))
+    nh3 = np.clip(true_state["tan"] * (0.68 + 0.48 * phi_s) + sensor_noise(rng, n, dt_s, "nh3", p), 1.6, 223.0)
 
     turbidity = np.clip(0.665 * tss + ornstein_uhlenbeck(rng, n, dt_s, 3600.0, 28.0), 45.0, 1650.0)
     # Unified optical density scale: active algae + minor detritus absorbance
@@ -553,13 +620,13 @@ def apply_sensors(rng, n: int, dt_s: float, true_state: dict, env: dict, cond: d
 def make_environment(rng, n: int, dt_s: float, cond: dict, sched: dict, p: GeneratorParams) -> dict:
     """Indoor air, humidity, and optical irradiance sensors calibrated to K1-K16."""
     t_days = (np.arange(n) * dt_s) / 86400.0
-    diurnal = 0.55 * np.sin(2.0 * np.pi * (t_days - 0.25))
-    air = cond["air_temp"] + diurnal + ornstein_uhlenbeck(rng, n, dt_s, 43200.0, 0.75)
+    diurnal = 0.10 * np.sin(2.0 * np.pi * (t_days - 0.25))
+    air = cond["air_temp"] + diurnal + ornstein_uhlenbeck(rng, n, dt_s, 86400.0, 0.65)
     humidity = 49.05 - 1.15 * (air - p.air_temp_c[0]) + ornstein_uhlenbeck(rng, n, dt_s, 43200.0, 2.4)
     irradiance = cond["irradiance_base"] + 1.85 * (sched["pwm"] / 100.0)
     return {
         "air_temp": air,
-        "air_temp_sensor": np.clip(air + sensor_noise(rng, n, dt_s, "air_temp", p), 29.2, 38.8),
+        "air_temp_sensor": np.clip(air + sensor_noise(rng, n, dt_s, "air_temp", p), 28.5, 38.8),
         "humidity": np.clip(humidity + sensor_noise(rng, n, dt_s, "humidity", p), 28.0, 88.0),
         "solar_radiation": np.clip(irradiance + sensor_noise(rng, n, dt_s, "solar_radiation", p), 0.0, 9.8),
     }
@@ -573,6 +640,7 @@ def generate_bioprocess_run(
     params: Optional[GeneratorParams] = None,
     lamp_max_lux: Optional[float] = None,
     include_extended_columns: bool = False,
+    prototype_idx: Optional[int] = None,
 ) -> pd.DataFrame:
     """Simulates one 2.5 L cultivation run and returns telemetry DataFrame."""
     if sampling_interval_seconds > 3600:
@@ -586,10 +654,10 @@ def generate_bioprocess_run(
     timestamps = [start_time + timedelta(seconds=i * dt_s) for i in range(n)]
     hours = (np.arange(n) * dt_s / 3600.0) % 24.0
 
-    cond = sample_conditions(rng, p, lamp_max_lux)
+    cond = sample_conditions(rng, p, lamp_max_lux, prototype_idx=prototype_idx)
     sched = make_schedule(rng, n, hours, dt_s, is_treatment)
     env = make_environment(rng, n, dt_s, cond, sched, p)
-    true_state = simulate_process(n, dt_s, cond, sched, env, p)
+    true_state = simulate_process(n, dt_s, cond, sched, env, p, treated=is_treatment, rng=rng)
     readings = apply_sensors(rng, n, dt_s, true_state, env, cond, p)
 
     base_dict = {

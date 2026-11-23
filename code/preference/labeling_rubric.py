@@ -99,8 +99,39 @@ def _compute_segment_safety_stats(seg: TrajectorySegment) -> Tuple[int, float]:
     return max(meta_count, int(np.sum(v_mask))), max(meta_dcv, float(np.sum(d_cv_arr)))
 
 
+def _compute_ph_corridor_and_chatter(seg: TrajectorySegment) -> Tuple[float, float, float]:
+    """
+    Compute operational preference diagnostics not explicitly captured by base r_rig:
+      - ph_over_mean: average exceedance outside Tier-1 PerMenLH pH corridor [6.0, 9.0]
+      - alk_drive_mean: wasteful high illumination (lux > 1200) while broth is already alkaline (pH > 8.6)
+      - chatter_mean: normalized consecutive actuator oscillation sum(|a_t - a_{t-1}| / high)
+    """
+    ph_arr = seg.states[:, 4]
+    ph_over = np.maximum(0.0, ph_arr - EFFLUENT_COMPLIANCE_LIMITS["ph_max"]) + np.maximum(
+        0.0, EFFLUENT_COMPLIANCE_LIMITS["ph_min"] - ph_arr
+    )
+    ph_over_mean = float(np.mean(ph_over))
+
+    if len(seg.actions) > 0 and seg.actions.shape[1] >= 5:
+        light_arr = seg.actions[:, 4]
+        alk_drive = np.where((ph_arr > 8.1) & (light_arr > 100.0), (ph_arr - 8.0) * np.sqrt(light_arr / 5000.0), 0.0)
+        alk_drive_mean = float(np.mean(alk_drive))
+    else:
+        alk_drive_mean = 0.0
+
+    if len(seg.actions) >= 2:
+        act_high = np.array([6.0, 5.0, 100.0, 20.0, 5000.0], dtype=np.float32)[: seg.actions.shape[1]]
+        diffs = np.abs(np.diff(seg.actions, axis=0)) / np.maximum(act_high, 1e-4)
+        chatter_mean = float(np.mean(diffs))
+    else:
+        chatter_mean = 0.0
+
+    return ph_over_mean, alk_drive_mean, chatter_mean
+
+
 def compute_segment_rig_rewards(seg: TrajectorySegment, dt_hours: float = 6.0) -> np.ndarray:
     """Return exact per-step rigorous physics rewards r_rig(s_t, a_t) for segment steps."""
+    eff_dt = float(seg.metadata.get("dt_hours", dt_hours)) if isinstance(seg.metadata, dict) else dt_hours
     m_rig = seg.metadata.get("rig_rewards", None)
     if m_rig is not None and len(m_rig) == len(seg):
         rig_arr = np.asarray(m_rig, dtype=np.float32)
@@ -117,7 +148,7 @@ def compute_segment_rig_rewards(seg: TrajectorySegment, dt_hours: float = 6.0) -
             s_next_dict=s_next,
             biomass_curr=float(seg.states[t, 9]),
             biomass_next=float(seg.states[min(t + 1, len(seg) - 1), 9]),
-            dt_hours=dt_hours,
+            dt_hours=eff_dt,
         )
         rewards[t] = float(r_t)
     return rewards
@@ -155,29 +186,44 @@ def evaluate_rubric(
     elif ok2 and not ok1:
         return 1
 
-    # 3. Rule 3: Biochemical Pareto Dominance
+    # Compute PerMenLH pH corridor adherence, alkaline light overshoot, & actuator smoothness
+    ph_over1, alk1, chat1 = _compute_ph_corridor_and_chatter(tau_1)
+    ph_over2, alk2, chat2 = _compute_ph_corridor_and_chatter(tau_2)
+    cod_end1, cod_end2 = float(tau_1.states[-1, 0]), float(tau_2.states[-1, 0])
     red1 = float(tau_1.states[0, 0] - tau_1.states[-1, 0])
     red2 = float(tau_2.states[0, 0] - tau_2.states[-1, 0])
     cost1 = float(m1.get("total_cost", sum(compute_action_cost(a) for a in tau_1.actions)))
     cost2 = float(m2.get("total_cost", sum(compute_action_cost(a) for a in tau_2.actions)))
 
-    if red1 > red2 + 20.0 and cost1 < cost2 - 5.0:
+    # 2b. Rule 2b: Tier-1 PerMenLH pH Corridor Adherence [6.0, 9.0] during active remediation
+    if max(ph_over1, ph_over2) > 0.05 and abs(ph_over1 - ph_over2) > 0.05:
+        return 0 if ph_over1 < ph_over2 else 1
+
+    # 3. Rule 3: Biochemical Pareto Dominance
+    if red1 > red2 + 20.0 and cost1 < cost2 - 5.0 and ph_over1 <= ph_over2 + 0.05:
         return 0
-    elif red2 > red1 + 20.0 and cost2 < cost1 - 5.0:
+    elif red2 > red1 + 20.0 and cost2 < cost1 - 5.0 and ph_over2 <= ph_over1 + 0.05:
         return 1
+
+    # 3b. Rule 3b: Alkaline-Light Discipline & Smooth Actuation Preference
+    if abs(ph_over1 - ph_over2) <= 0.05:
+        if abs(alk1 - alk2) > 0.08:
+            return 0 if alk1 < alk2 else 1
+        if abs(red1 - red2) <= 150.0 and abs(chat1 - chat2) > 0.05:
+            return 0 if chat1 < chat2 else 1
 
     # 4. Rule 4: Microalgal Biomass Growth Slope (L_s >= 8)
     biomass_growth1 = float(tau_1.states[-1, 9] - tau_1.states[0, 9])
     biomass_growth2 = float(tau_2.states[-1, 9] - tau_2.states[0, 9])
     if len(tau_1) >= 8:
-        if biomass_growth1 > 0.05 and biomass_growth2 < -0.05 and red1 >= red2 - 50.0:
+        if biomass_growth1 > 0.05 and biomass_growth2 < -0.05 and red1 >= red2 - 50.0 and ph_over1 <= ph_over2 + 0.05 and alk1 <= alk2 + 0.08:
             return 0
-        elif biomass_growth2 > 0.05 and biomass_growth1 < -0.05 and red2 >= red1 - 50.0:
+        elif biomass_growth2 > 0.05 and biomass_growth1 < -0.05 and red2 >= red1 - 50.0 and ph_over2 <= ph_over1 + 0.05 and alk2 <= alk1 + 0.08:
             return 1
 
-    # 5. Rule 5: Net Techno-Economic Score via rigorous physics reward sum r_rig
-    rig1 = float(np.sum(compute_segment_rig_rewards(tau_1)))
-    rig2 = float(np.sum(compute_segment_rig_rewards(tau_2)))
+    # 5. Rule 5: Net Techno-Economic + Expert Preference Tie-Break
+    rig1 = float(np.sum(compute_segment_rig_rewards(tau_1))) - len(tau_1) * (4.0 * ph_over1 + 3.5 * alk1 + 1.0 * chat1)
+    rig2 = float(np.sum(compute_segment_rig_rewards(tau_2))) - len(tau_2) * (4.0 * ph_over2 + 3.5 * alk2 + 1.0 * chat2)
     return 0 if rig1 >= rig2 else 1
 
 
