@@ -1,0 +1,13 @@
+Algoritma,Fase,N_Langkah,T1_Aerasi_jam,T1_Aerasi_menit_per_jam,T2_Lampu_lux,T3_Molase_mL,T4_NaHCO3_g,T5_Inokulum_mL,Mean_COD_mg_L,Mean_pH
+Safe RLHF (Proposed),Fase 1 (Hari 1-4),320,5.88,58.81,1280.95,0.01,0.01,0.08,2041.49,8.45
+Safe RLHF (Proposed),Fase 2 (Hari 5-8),320,5.64,56.39,899.44,0.0,0.01,0.64,549.86,8.86
+Safe RLHF (Proposed),Fase 3 (Hari 9-12),299,4.81,48.14,0.0,0.0,0.0,0.0,216.62,8.25
+Safe RLHF (Proposed),Fase 4 (Hari 13-16),17,4.45,44.53,0.0,0.0,0.0,0.0,128.93,7.46
+Safe RLHF (No-Pref r_rig Only),Fase 1 (Hari 1-4),320,4.36,43.59,868.25,0.02,0.01,0.27,2154.78,8.31
+Safe RLHF (No-Pref r_rig Only),Fase 2 (Hari 5-8),245,5.17,51.67,980.62,0.02,0.0,0.75,612.09,8.85
+Safe RLHF (No-Pref r_rig Only),Fase 3 (Hari 9-12),79,5.55,55.48,365.37,0.0,0.01,0.01,217.86,8.87
+Safe RLHF (No-Pref r_rig Only),Fase 4 (Hari 13-16),20,5.33,53.33,113.1,0.01,0.0,0.0,110.41,8.72
+HCR (Operator Baseline),Fase 1 (Hari 1-4),320,5.84,58.42,1198.06,0.0,0.0,0.0,2010.33,8.43
+HCR (Operator Baseline),Fase 2 (Hari 5-8),320,5.85,58.45,1142.43,0.0,0.0,0.0,546.5,9.08
+HCR (Operator Baseline),Fase 3 (Hari 9-12),295,5.9,59.03,1182.81,0.0,0.0,0.0,215.69,9.7
+HCR (Operator Baseline),Fase 4 (Hari 13-16),236,5.94,59.36,1226.35,0.0,0.0,0.0,93.97,10.04
