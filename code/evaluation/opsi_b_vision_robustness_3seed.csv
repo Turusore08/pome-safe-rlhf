@@ -1,0 +1,7 @@
+scenario,n_seeds,pareto_mean,pareto_std,cod_removal_mean,cod_removal_std,final_cod_mean,final_ph_mean,compliance_rate_pct,total_cost_mean,total_cost_std,hourly_vr_mean,hourly_vr_std,cf_override_mean
+Clean Vision (224d),3,56.49,22.36,65.55,44.75,1410.6,8.8,33.3,11834.8,8319.3,53.92,37.2,10.64
+Camera Blur / Mild Noise (sigma=0.25),3,70.13,14.12,70.64,36.09,1203.7,8.62,66.7,12374.4,7768.0,14.29,14.02,14.63
+Dirty Lens / Heavy Noise (sigma=1.00),3,57.46,4.68,69.46,41.17,1249.0,9.01,0.0,14996.8,9543.5,46.01,14.95,10.42
+Partial Occlusion (50% Dropout),3,57.6,22.97,65.21,44.52,1425.3,8.7,33.3,12788.5,8987.9,46.53,41.12,10.94
+Total Camera Blackout (100% Zeroed),3,43.19,14.02,36.74,43.79,2654.1,8.48,0.0,7013.2,9201.6,71.09,21.15,9.38
+"Sensor-Only Fallback (192d, No Camera)",3,66.44,14.22,85.09,16.46,638.2,8.22,0.0,20297.5,16989.6,43.18,28.85,11.76

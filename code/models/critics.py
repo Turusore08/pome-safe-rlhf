@@ -110,10 +110,12 @@ class FailureCriticEnsemble(nn.Module):
         action_dim: int = 5,
         ensemble_size: int = 4,
         hidden_dim: int = 256,
+        risk_agg_mode: str = "max",
     ):
         super().__init__()
         self.ensemble_size = ensemble_size
         self.n_critics = ensemble_size
+        self.risk_agg_mode = str(risk_agg_mode or "max").lower().strip()
         self.critics = nn.ModuleList([
             FailureCritic(state_dim, action_dim, hidden_dim)
             for _ in range(ensemble_size)
@@ -126,10 +128,18 @@ class FailureCriticEnsemble(nn.Module):
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """
         Returns:
-            conservative_risk: Conservative risk estimate across ensemble (max or upper quantile)
+            conservative_risk: Conservative risk estimate across ensemble
+                ('max', 'quantile_85', or 'ucb' = mean + std)
             all_risks: (B, ensemble_size) tensor of individual critic probabilities
         """
         all_risks = torch.stack([c(state, action) for c in self.critics], dim=-1)
-        # Conservative risk: maximum probability across ensemble
-        conservative_risk = all_risks.max(dim=-1).values
+        mode = getattr(self, "risk_agg_mode", "max")
+        if mode == "quantile_85" and all_risks.shape[-1] > 1:
+            conservative_risk = torch.quantile(all_risks, 0.85, dim=-1)
+        elif mode == "ucb" and all_risks.shape[-1] > 1:
+            mean_r = all_risks.mean(dim=-1)
+            std_r = all_risks.std(dim=-1, unbiased=False)
+            conservative_risk = torch.clamp(mean_r + std_r, 0.0, 1.0)
+        else:
+            conservative_risk = all_risks.max(dim=-1).values
         return conservative_risk, all_risks

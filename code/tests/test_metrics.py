@@ -35,8 +35,8 @@ class TestLAPSEMetrics(unittest.TestCase):
         acts_safe = np.tile([3.0, 0.5, 0.0, 0.0, 3000.0], (9, 1))
         rews_safe = np.ones(9) * 2.5
 
-        # Tier-1 vs Tier-2 separation: pH=5.5 and pH=9.6 fail PerMenLH effluent [6.0, 9.0]
-        # while staying within Chlorella vulgaris survival bounds [5.5, 10.5] -> n_cv == 0.
+        # Regulatory pH safety constraint [6.0, 9.0]: pH=5.5 and pH=9.6 trigger CMDP violations (n_cv == 2)
+        # and fail PerMenLH effluent compliance.
         states_effluent_only = [dict(s) for s in states_safe]
         states_effluent_only[-2]["ph"] = 5.5
         states_effluent_only[-1]["ph"] = 9.6
@@ -44,7 +44,8 @@ class TestLAPSEMetrics(unittest.TestCase):
         res_eff = compute_lapse_metrics([
             {"rewards": rews_safe, "states": states_effluent_only, "actions": acts_safe}
         ], step_hours=6.0)
-        self.assertEqual(res_eff["n_cv"], 0)
+        self.assertEqual(res_eff["n_cv"], 2)
+        self.assertGreater(res_eff["d_cv_mean"], 0.0)
         self.assertEqual(res_eff["compliance_rate_pct"], 0.0)
 
         # Tier-2 Biological Safety failures: pH=5.2 (<5.5) and pH=10.8 (>10.5) -> n_cv == 2.
@@ -107,6 +108,64 @@ class TestLAPSEMetrics(unittest.TestCase):
         self.assertGreater(ledger[0]["E_effluent_idr"], 0.0)
         self.assertGreater(ledger[0]["B_biomass_idr"], 0.0)
         self.assertGreater(ledger[0]["Q_co2_idr"], 0.0)
+
+    def test_bug_fixes_ph_constraint_do_cap_ras_and_24h_scaling(self):
+        import torch
+        from environment.pome_reactor_env import POMEReactorEnv
+        from evaluation.metrics import compute_actuation_efficiency
+        from models.critics import FailureCriticEnsemble, RewardCritic
+        from models.policy_sft import HurdlePolicy
+        from safety.risk_aware_selection import RiskAwareSelector
+
+        # 1. pH > 9.0 triggers non-absorbing CMDP violation & penalty (not silent AMAN)
+        env6 = POMEReactorEnv(seed=42, decision_horizon_hours=6.0)
+        env6.reset(seed=42, options={"initial_state": {"cod": 600.0, "ph": 9.3, "dissolved_oxygen": 6.0, "biomass": 0.7}})
+        _, rew_ph, term_ph, _, info_ph = env6.step(np.array([5.0, 0.0, 0.0, 0.0, 4000.0], dtype=np.float32))
+        self.assertTrue(info_ph["violation"])
+        self.assertTrue(info_ph["ph_violation"])
+        self.assertEqual(info_ph["c_t"], 1.0)
+        self.assertGreater(info_ph["ph_constraint_penalty"], 0.0)
+        self.assertFalse(term_ph)  # Recoverable regulatory excursion, not instant absorbing death
+
+        # 2. DO stays physically below 12.0 mg/L (no flat 16.0 clip) under zero aeration + high light
+        env_do = POMEReactorEnv(seed=42, decision_horizon_hours=6.0)
+        env_do.reset(seed=42, options={"initial_state": {"cod": 400.0, "ph": 7.8, "dissolved_oxygen": 10.5, "biomass": 1.2}})
+        for _ in range(4):
+            env_do.step(np.array([0.0, 0.0, 0.0, 0.0, 5000.0], dtype=np.float32))
+            self.assertLess(env_do.current_state["dissolved_oxygen"], 12.5)
+
+        # 3. FailureCriticEnsemble respects risk_agg_mode ('max' vs 'quantile_85' vs 'ucb')
+        torch.manual_seed(0)
+        s = torch.randn(4, 224)
+        a = torch.rand(4, 5)
+        ens_max = FailureCriticEnsemble(224, 5, ensemble_size=5, risk_agg_mode="max")
+        ens_q85 = FailureCriticEnsemble(224, 5, ensemble_size=5, risk_agg_mode="quantile_85")
+        ens_ucb = FailureCriticEnsemble(224, 5, ensemble_size=5, risk_agg_mode="ucb")
+        ens_q85.load_state_dict(ens_max.state_dict())
+        ens_ucb.load_state_dict(ens_max.state_dict())
+        r_max, _ = ens_max(s, a)
+        r_q85, _ = ens_q85(s, a)
+        r_ucb, _ = ens_ucb(s, a)
+        self.assertFalse(torch.allclose(r_max, r_q85))
+        self.assertFalse(torch.allclose(r_max, r_ucb))
+
+        # 4. RiskAwareSelector enforces non-default gate_threshold (EXP-20 theta=0.85)
+        pol = HurdlePolicy(224, 5)
+        rc = RewardCritic(224, 5)
+        ras_hi = RiskAwareSelector(rc, ens_max, num_candidates=16, gate_threshold=0.999)
+        act_hi, ras_info = ras_hi.select_action(s[:1], pol, deterministic=True)
+        self.assertAlmostEqual(float(act_hi.sum().item()), 0.0, places=5)
+        self.assertIn("was_counterfactual_selected", ras_info)
+
+        # 5. 24h horizon scales aeration bound to 24h, checks 24 hourly sub-steps, and bills LED fairly
+        env24 = POMEReactorEnv(seed=42, decision_horizon_hours=24.0)
+        self.assertAlmostEqual(float(env24.action_space.high[0]), 24.0)
+        env24.reset(seed=42)
+        _, _, _, _, info24 = env24.step(np.array([20.0, 0.0, 0.0, 0.0, 2000.0], dtype=np.float32))
+        self.assertEqual(len(info24["hourly_violations"]), 24)
+        c6 = compute_actuation_efficiency(np.tile([5.0, 0.0, 0.0, 0.0, 2000.0], (4, 1)), dt_hours=6.0)["total_cost_idr"]
+        c24 = compute_actuation_efficiency(np.array([[20.0, 0.0, 0.0, 0.0, 2000.0]]), dt_hours=24.0)["total_cost_idr"]
+        self.assertAlmostEqual(c6, c24, places=2)
 
 
 if __name__ == "__main__":

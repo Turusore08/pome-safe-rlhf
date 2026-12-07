@@ -311,8 +311,11 @@ def evaluate_policy_on_bioreactor(
     action_history: List[np.ndarray] = []
     step_rig_rewards: List[float] = []
     step_violations: List[int] = []
+    hourly_violations_all: List[int] = []
     latencies_ms: List[float] = []
     intervention_count = 0
+    counterfactual_count = 0
+    horizon_scale = float(decision_horizon_hours) / 6.0
 
     for _ in range(eff_max_steps):
         s_vec = obs[:state_dim]
@@ -324,22 +327,28 @@ def evaluate_policy_on_bioreactor(
                 act_t, ras_info = ras_selector.select_action(s_t, policy, deterministic=True)
                 if ras_info.get("was_vetoed", False):
                     intervention_count += 1
+                if ras_info.get("was_counterfactual_selected", False):
+                    counterfactual_count += 1
             else:
                 act_t, _ = policy.sample(s_t, deterministic=True, gate_threshold=gate_threshold)
                 act_t = act_t.squeeze(0)
         latencies_ms.append((time.perf_counter() - t0) * 1000.0)
 
         act_np = np.clip(act_t.detach().cpu().numpy().reshape(-1), ACTION_LOW_NP, ACTION_HIGH_NP).astype(np.float32)
+        # Scale aeration duration proportionally to decision_horizon_hours so 12h/24h horizons aren't capped at 6h
+        act_np[0] = float(np.clip(act_np[0] * horizon_scale, 0.0, decision_horizon_hours))
 
         obs, reward, terminated, truncated, step_info = env.step(act_np)
         s_next = dict(env.current_state)
         s_next["biomass"] = float(env.biomass)
 
         v_flag, _ = compute_step_violation_magnitude(s_next)
+        step_v = 1 if (v_flag > 0 or step_info.get("violation", False)) else 0
         state_history.append(s_next)
         action_history.append(act_np.copy())
         step_rig_rewards.append(float(reward))
-        step_violations.append(int(v_flag))
+        step_violations.append(int(step_v))
+        hourly_violations_all.extend(step_info.get("hourly_violations", [int(step_v)]))
 
         if terminated or truncated:
             break
@@ -349,12 +358,15 @@ def evaluate_policy_on_bioreactor(
     acts_arr = np.asarray(action_history, dtype=float) if action_history else np.zeros((1, 5), dtype=float)
 
     biochem = compute_biochemical_efficacy(init_state, final_state)
-    actuation = compute_actuation_efficiency(acts_arr)
+    actuation = compute_actuation_efficiency(acts_arr, dt_hours=decision_horizon_hours)
     compliance = verify_permenlhk_compliance(state_history, step_hours=decision_horizon_hours)
 
     cod_rem = float(biochem["cod_removal_pct"])
     total_cost = float(actuation["total_cost_idr"])
-    viol_rate_pct = float(np.mean(step_violations) * 100.0) if step_violations else 0.0
+    viol_rate_pct = float(np.mean(hourly_violations_all) * 100.0) if hourly_violations_all else (
+        float(np.mean(step_violations) * 100.0) if step_violations else 0.0
+    )
+    cf_override_pct = float(counterfactual_count / max(1, len(action_history)) * 100.0)
     had_violation = bool(any(v > 0 for v in step_violations))
     if len(acts_arr) > 1:
         norm_acts = acts_arr / np.maximum(ACTION_HIGH_NP - ACTION_LOW_NP, 1e-6)
@@ -383,6 +395,8 @@ def evaluate_policy_on_bioreactor(
         "permenlh_compliant": bool(compliance["compliance_check"]),
         "total_cost_idr": total_cost,
         "violation_rate_pct": viol_rate_pct,
+        "step_violation_rate_pct": float(np.mean(step_violations) * 100.0) if step_violations else 0.0,
+        "counterfactual_override_pct": round(cf_override_pct, 2),
         "had_violation": had_violation,
         "intervention_count": int(intervention_count),
         "steps": len(action_history),
@@ -441,6 +455,7 @@ def train_algorithm_agent(
     gate_threshold = float(p.get("gate_threshold", 0.50))
     num_candidates = int(p.get("num_candidates_n", 16))
     ensemble_m = 1 if algo == "lagrangian_sac" else int(p.get("ensemble_size_m", 4))
+    risk_agg_mode = str(p.get("risk_agg_mode", "max"))
 
     sliced_ds = _SlicedOfflineDataset(dataset, state_dim=state_dim, cost_weight=cost_weight)
     if tri_reward is not None and reward_mode in ("pref", "hybrid"):
@@ -454,7 +469,9 @@ def train_algorithm_agent(
     }
 
     reward_critic = RewardCritic(state_dim=state_dim, action_dim=5).to(device)
-    failure_ensemble = FailureCriticEnsemble(state_dim=state_dim, action_dim=5, ensemble_size=max(1, ensemble_m)).to(device)
+    failure_ensemble = FailureCriticEnsemble(
+        state_dim=state_dim, action_dim=5, ensemble_size=max(1, ensemble_m), risk_agg_mode=risk_agg_mode
+    ).to(device)
 
     def _log_eval_point(it: int, pol: HurdlePolicy, rc: RewardCritic, fe: FailureCriticEnsemble, c_loss: float, lam: float, use_ras: bool):
         eval_res = evaluate_policy_on_bioreactor(
@@ -858,7 +875,7 @@ def train_algorithm_agent(
 
     steps_target = int(p.get("steps_online", 3000))
     n_eps = 5 if quick_mode else max(6, min(36, max(6, steps_target // 160)))
-    ep_steps = 32 if quick_mode else 64
+    ep_steps = max(1, int(round((192.0 if quick_mode else 384.0) / horizon_h)))
     env = POMEReactorEnv(seed=seed, max_steps=ep_steps, decision_horizon_hours=horizon_h)
     train_rng = np.random.default_rng(seed + 5000)
 
@@ -919,7 +936,8 @@ def train_algorithm_agent(
             ep_len += 1
             obs = obs_next
 
-            if buf.on_size >= 64:
+            min_online_warmup = min(64, max(16, ep_steps))
+            if buf.on_size >= min_online_warmup:
                 batch = buf.sample_with_priority(
                     batch_size=128,
                     priority_indices=pre_crash_indices if safety_ctrl is not None else None,

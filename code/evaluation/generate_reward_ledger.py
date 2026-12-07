@@ -26,7 +26,7 @@ CODE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if CODE_DIR not in sys.path:
     sys.path.insert(0, CODE_DIR)
 
-from config import ACTION_BOUNDS, ACTION_COLUMNS, BIOLOGICAL_SAFETY_LIMITS, DECISION_HORIZON_HOURS
+from config import ACTION_BOUNDS, ACTION_COLUMNS, BIOLOGICAL_SAFETY_LIMITS, BIOLOGICAL_CRASH_LIMITS, DECISION_HORIZON_HOURS
 from models.policy_sft import HurdlePolicy
 from models.critics import RewardCritic, FailureCriticEnsemble
 from environment.reward_rig import (
@@ -134,22 +134,40 @@ def generate_ledger(output_csv: str, seed: int = 42) -> pd.DataFrame:
             dt_hours=DECISION_HORIZON_HOURS,
         )
 
-        # Tier-2 Biological Safety Violation & Penalty
+        # Online CMDP Safety & Regulatory pH Violation Penalty
         v_flag, d_mag = compute_step_violation_magnitude(s_next)
-        p_safety = 50.0 * float(v_flag)
+        ph_next = float(s_next["ph"])
+        do_next = float(s_next["dissolved_oxygen"])
+        temp_next = float(s_next["water_temperature"])
+        is_crash = (
+            ph_next < BIOLOGICAL_CRASH_LIMITS["ph"]["min"]
+            or ph_next > BIOLOGICAL_CRASH_LIMITS["ph"]["max"]
+            or do_next < BIOLOGICAL_CRASH_LIMITS["dissolved_oxygen"]["min"]
+            or temp_next < BIOLOGICAL_CRASH_LIMITS["water_temperature"]["min"]
+            or temp_next > BIOLOGICAL_CRASH_LIMITS["water_temperature"]["max"]
+        )
+        ph_excess = max(0.0, ph_bio_min - ph_next) + max(0.0, ph_next - ph_bio_max)
+        if is_crash:
+            p_safety = 50.0
+        elif ph_excess > 0.0:
+            p_safety = 10.0 + 15.0 * ph_excess
+        else:
+            p_safety = 0.0
 
         # Residual Bradley-Terry preference score and hybrid reward
         r_rig_eval, r_pref, r_hybrid = tri_reward.evaluate(s_curr_for_rig, act, next_state_dict=s_next_for_rig)
 
         # Tier-1 PerMenLH No. 5/2014 step effluent check
         step_comp = verify_permenlhk_compliance([s_next], step_hours=DECISION_HORIZON_HOURS)
-        is_bio_safe = (
-            v_flag == 0
-            and ph_bio_min <= float(s_next["ph"]) <= ph_bio_max
-        )
-        if step_comp["compliance_check"]:
+        if step_comp["compliance_check"] and v_flag == 0:
             status_reg = "PATUH_PERMENLH"
-        elif is_bio_safe:
+        elif is_crash:
+            status_reg = "PELANGGARAN_KESELAMATAN_CRASH"
+        elif ph_next > ph_bio_max:
+            status_reg = "PELANGGARAN_PH_ALKALI"
+        elif ph_next < ph_bio_min:
+            status_reg = "PELANGGARAN_PH_ASAM"
+        elif v_flag == 0:
             status_reg = "AMAN_BIOLOGIS_PROSES"
         else:
             status_reg = "PELANGGARAN_KESELAMATAN"

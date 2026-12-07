@@ -84,13 +84,19 @@ REGULATORY_LIMITS: Dict[str, float] = {
 }
 EFFLUENT_COMPLIANCE_LIMITS: Dict[str, float] = REGULATORY_LIMITS
 
-# Tier 2: Online Biological Safety Envelope (absorbing failure boundary c_t = 1)
-# Wider than discharge compliance because C. vulgaris photosynthesizes cleanly up to pH ~10.3 on K1-K16
+# Tier 2: Online CMDP Safety Envelope (triggers constraint violation c_t = 1 & penalty)
+# Aligned with PerMenLH No. 5/2014 pH [6.0, 9.0] so alkaline drift (> 9.0) is actively penalized.
 BIOLOGICAL_SAFETY_LIMITS: Dict[str, Dict[str, float]] = {
-    "ph": {"min": 5.5, "max": 10.5},                  # Microalgal physiological survival envelope
+    "ph": {"min": 6.0, "max": 9.0},                   # Regulatory + operational pH safety constraint
     "water_temperature": {"min": 18.0, "max": 38.0},  # Culture thermal bounds (CTMI T_max=40 C)
-    "dissolved_oxygen": {"min": 0.5, "max": 20.0},    # Anoxic lower limit (photosynthetic DO hits ~15.8 mg/L)
+    "dissolved_oxygen": {"min": 0.5, "max": 12.0},    # Hypoxic lower bound & open-vessel supersat bound
     "cod_rebound_ratio": {"max": 1.25},               # COD surge > 25% indicates bacterial lysis / spill
+}
+# Hard Absorbing Biological Crash Envelope (triggers immediate terminal crash -50.0)
+BIOLOGICAL_CRASH_LIMITS: Dict[str, Dict[str, float]] = {
+    "ph": {"min": 5.5, "max": 10.5},                  # Irreversible physiological crash boundary
+    "water_temperature": {"min": 18.0, "max": 38.0},
+    "dissolved_oxygen": {"min": 0.5, "max": 12.0},
 }
 OPERATIONAL_CONSTRAINTS: Dict[str, Dict[str, float]] = BIOLOGICAL_SAFETY_LIMITS
 

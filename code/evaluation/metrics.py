@@ -65,21 +65,22 @@ def compute_biochemical_efficacy(
 def compute_actuation_efficiency(
     actions_sequence: np.ndarray,
     baseline_cost: float = K8_BASELINE_COST_IDR,
+    dt_hours: float = DECISION_HORIZON_HOURS,
 ) -> Dict[str, float]:
     """
     Calculates total actuation expenditure E = sum_t sum_k kappa_k * a^(k)_t
-    and relative efficiency saving eta_act = (E_base - E) / E_base * 100%.
+    scaled accurately by `dt_hours` and relative efficiency saving eta_act.
     """
     acts = np.asarray(actions_sequence, dtype=float)
     if acts.ndim == 1:
         acts = acts[None, :]
-    total_cost_idr = float(sum(compute_action_cost(a) for a in acts))
+    total_cost_idr = float(sum(compute_action_cost(a, dt_hours=dt_hours) for a in acts))
     savings_pct = ((baseline_cost - total_cost_idr) / max(1e-3, baseline_cost)) * 100.0
 
     return {
         "total_cost_idr": total_cost_idr,
         "reagent_cost": float(sum(compute_material_cost(a) for a in acts)),
-        "energy_cost": float(np.sum(acts[:, 0] * ACTION_UNIT_COSTS_IDR["aeration"])),
+        "energy_cost": float(sum(compute_operational_cost(a, dt_hours=dt_hours, include_overhead=False) for a in acts)),
         "actuation_efficiency_pct": savings_pct,
     }
 
@@ -167,10 +168,10 @@ def verify_permenlhk_compliance(
 # ==============================================================================
 def compute_step_violation_magnitude(state_dict: Dict[str, float]) -> Tuple[int, float]:
     """
-    Computes binary biological safety constraint violation indicator c_t in {0, 1}
+    Computes binary CMDP safety constraint violation indicator c_t in {0, 1}
     and normalized violation magnitude d_cv >= 0 for a single state against
-    `BIOLOGICAL_SAFETY_LIMITS` (distinct from Tier-1 discharge limits):
-      - pH in [5.5, 10.5]
+    `BIOLOGICAL_SAFETY_LIMITS` (aligned with PerMenLH pH [6.0, 9.0]):
+      - pH in [6.0, 9.0]
       - Dissolved Oxygen (DO) >= 0.5 mg/L (hypoxic crash boundary)
       - Water Temperature in [18.0, 38.0] C
     """

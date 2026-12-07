@@ -119,13 +119,13 @@ def compute_operational_cost(action_dict_or_array, dt_hours: float = 6.0, includ
     return float(co)
 
 
-def compute_action_cost(action_dict_or_array) -> float:
+def compute_action_cost(action_dict_or_array, dt_hours: float = 6.0) -> float:
     """
-    Calculates total actuation cost (CT + CO) for backward-compatibility.
+    Calculates total actuation cost (CT + CO) scaled cleanly by decision interval `dt_hours`.
     E_t = sum_{k=1}^5 kappa_k * a^(k)_t (in IDR).
     """
     ct = compute_material_cost(action_dict_or_array)
-    co = compute_operational_cost(action_dict_or_array, include_overhead=False)
+    co = compute_operational_cost(action_dict_or_array, dt_hours=dt_hours, include_overhead=False)
     return float(ct + co)
 
 
@@ -308,8 +308,13 @@ def compute_state_reward(
         + (1.0 * shaping_term)
     )
 
+    # Explicit regulatory pH excursion penalty (PerMenLH No. 5/2014: pH must stay in [6.0, 9.0])
+    ph_next = float(s_next_dict.get("ph", 7.5))
+    ph_excess = max(0.0, REGULATORY_LIMITS["ph_min"] - ph_next) + max(0.0, ph_next - REGULATORY_LIMITS["ph_max"])
+    ph_penalty_norm = 5.0 * ph_excess
+
     # Base state reward
-    r_state = keuntungan_norm - biaya_norm
+    r_state = keuntungan_norm - biaya_norm - ph_penalty_norm
 
     # If already compliant, add sustaining bonus
     if res_e["ok_next"]:
@@ -334,6 +339,7 @@ def compute_state_reward(
         "CT_norm": float(ct_norm),
         "CO_operational_cost_idr": float(co_idr),
         "CO_norm": float(co_norm),
+        "ph_penalty_norm": float(ph_penalty_norm),
         # Physical Bioprocess State Metrics
         "delta_biomass_g": float(res_b["delta_biomass_g"]),
         "co2_fixed_g": float(res_q["co2_fixed_g"]),

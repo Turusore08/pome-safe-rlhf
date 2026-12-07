@@ -58,6 +58,7 @@ class POMEBioprocessSimulator:
         self.rng = np.random.RandomState(seed)
         self.decision_horizon_hours = float(decision_horizon_hours)
         self.last_photo_gain_gl: float = 0.0
+        self.last_hourly_states: list = []
         self._internal: Optional[Dict[str, float]] = None
 
     def reset_internal(self, state: Dict[str, float], biomass_gl: float) -> float:
@@ -214,6 +215,7 @@ class POMEBioprocessSimulator:
         hour_base = (step - 1) * horizon
         photo_gain_total = 0.0
         temp_c = float(state.get("water_temperature", 30.0))
+        self.last_hourly_states = []
 
         for k in range(n_sub):
             curr_h = hour_base + (k + 0.5) * sub_h
@@ -261,11 +263,14 @@ class POMEBioprocessSimulator:
             cod_fast = max(0.0, cod_fast - deg_fast)
             cod_slow = max(0.0, cod_slow - deg_slow + 0.08 * 1420.0 * d_bio_decay)
 
-            # Semi-implicit DO mass balance
+            # Semi-implicit DO mass balance with physical supersaturation degassing
             kla_h = (0.20 + 2.4 * q_ratio) * float(kla_temp_factor(temp_c))
+            supersat_ratio = max(0.0, (do_val - do_sat) / max(do_sat, 1.0))
+            kla_o2_eff = kla_h + 1.8 * supersat_ratio
             o2_photo = 1.60 * d_bio_photo * 1000.0  # mg O2 / L
             o2_resp = 0.045 * biomass * 1000.0 * f_temp * sub_d + 0.36 * oxidised
-            do_val = float(np.clip((do_val + sub_h * kla_h * do_sat + o2_photo - o2_resp) / (1.0 + sub_h * kla_h), 0.05, 16.0))
+            do_max_phys = 1.50 * do_sat  # Physical open-vessel photosynthetic supersaturation ceiling
+            do_val = float(np.clip((do_val + sub_h * kla_o2_eff * do_sat + o2_photo - o2_resp) / (1.0 + sub_h * kla_o2_eff), 0.05, do_max_phys))
 
             # Nitrogen cycling (assimilation, ammonification, nitrification, stripping)
             n_upt = 68.0 * (d_bio_photo + d_bio_mixo)  # mg N/L (~6.8% N content)
@@ -290,6 +295,13 @@ class POMEBioprocessSimulator:
 
             # Bio-flocculation / detritus clarification (supernatant settling)
             detritus_mg = max(25.0, detritus_mg * np.exp(-0.22 * sub_d) + 80.0 * d_bio_decay)
+            self.last_hourly_states.append({
+                "hour": float(hour_base + (k + 1) * sub_h),
+                "cod": float(max(25.0, cod_fast + cod_slow)),
+                "ph": float(ph_val),
+                "dissolved_oxygen": float(do_val),
+                "water_temperature": float(temp_c),
+            })
 
         self._internal.update({
             "cod_fast": cod_fast,

@@ -72,17 +72,24 @@ class RiskAwareSelector:
         # 1. Sample N candidate actions in a single vectorized batch call
         expanded_state = state.repeat(self.num_candidates, 1)
         with torch.no_grad():
-            det_cand, _ = policy.sample(state, deterministic=True)
+            det_cand, _ = policy.sample(state, deterministic=True, gate_threshold=self.gate_threshold)
             if gate_mask is not None:
                 det_cand = det_cand * gate_mask
 
-            candidates_tensor, _ = policy.sample(expanded_state, deterministic=False)
+            candidates_tensor, _ = policy.sample(
+                expanded_state, deterministic=False, gate_threshold=self.gate_threshold
+            )
+            if gate_mask is not None and abs(self.gate_threshold - 0.50) > 1e-6:
+                # Strictly enforce non-default gate thresholds (e.g. EXP-20 theta=0.85) across all candidates
+                candidates_tensor = candidates_tensor * gate_mask
 
             # Contingency hurdle candidates keep rare actuators & zero shutoffs testable by Q_r and hat_C
             if hasattr(policy, "forward_raw") and self.num_candidates >= 4 and gate_probs is not None:
                 n_cont = max(2, self.num_candidates // 3)
                 p_soft = torch.clamp(0.70 * gate_probs + 0.30 * 0.50, 0.15, 0.92).repeat(n_cont, 1)
                 z_soft = torch.bernoulli(p_soft)
+                if gate_mask is not None and abs(self.gate_threshold - 0.50) > 1e-6:
+                    z_soft = z_soft * gate_mask
                 eta_soft = dist.Normal(
                     mu_logit.repeat(n_cont, 1),
                     torch.clamp(std_logit.repeat(n_cont, 1), min=1.0),
@@ -92,14 +99,17 @@ class RiskAwareSelector:
                 candidates_tensor[-n_cont:] = torch.minimum(cont_cands, policy.action_high)
 
             # Pure model-free single-actuator shutoff counterfactuals evaluated cleanly by Q_r and hat_C
+            cf_indices = set()
             if self.num_candidates >= 6:
                 c_dark = det_cand.clone()
                 c_dark[:, 4] = 0.0
                 c_dark_aer = det_cand.clone()
                 c_dark_aer[:, 4] = 0.0
-                c_dark_aer[:, 0] = torch.clamp(det_cand[:, 0], min=5.2)
+                if gate_mask is None or gate_mask[0, 0].item() > 0.5:
+                    c_dark_aer[:, 0] = torch.clamp(det_cand[:, 0], min=5.2)
                 candidates_tensor[-2:-1] = c_dark
                 candidates_tensor[-1:] = c_dark_aer
+                cf_indices = {self.num_candidates - 2, self.num_candidates - 1}
 
             if deterministic:
                 candidates_tensor[0:1] = det_cand
@@ -123,6 +133,7 @@ class RiskAwareSelector:
                 was_vetoed = True
 
             exec_action = candidates_tensor[best_idx : best_idx + 1]
+            was_cf = int(best_idx.item()) in cf_indices
 
         info = {
             "selected_q_value": float(q_values[best_idx].item()),
@@ -131,6 +142,7 @@ class RiskAwareSelector:
             "min_risk_in_pool": float(max_risk.min().item()),
             "lambda_multiplier": float(self.lambda_dual),
             "was_vetoed": was_vetoed,
+            "was_counterfactual_selected": was_cf,
         }
 
         return exec_action.squeeze(0), info

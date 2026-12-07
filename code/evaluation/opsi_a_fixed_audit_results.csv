@@ -1,0 +1,9 @@
+exp_id,name,group,kl_beta,risk_agg_mode,gate_threshold,dt_hours,n_seeds,pareto_mean,pareto_std,cod_removal_mean,cod_removal_std,final_cod_mean,final_ph_mean,final_biomass_mean,compliance_rate_pct,compliance_day_mean,total_cost_mean,total_cost_std,hourly_vr_mean,hourly_vr_std,step_vr_mean,cf_override_mean
+EXP-02,Standard Balanced KL (Default Ref),Bug #17 Ref,1.0,max,0.5,6.0,3,37.08,27.11,65.55,44.75,1410.6,8.8,0.472,33.3,14.17,11834.8,8319.3,53.92,37.2,56.53,10.64
+EXP-14,Upper-Quantile 85% Risk (M=5),Failure Ensemble,1.0,quantile_85,0.5,6.0,3,37.91,4.51,61.79,28.74,1630.2,9.57,0.426,0.0,16.0,12208.6,11975.1,33.36,10.43,33.8,12.92
+EXP-15,Epistemic UCB Risk (Fixed #17),Failure Ensemble,1.0,ucb,0.5,6.0,3,38.11,28.94,65.15,44.48,1427.9,8.9,0.613,33.3,13.67,19205.2,14707.7,58.77,42.67,59.38,2.6
+EXP-20,Ultra-Sparse Gate 0.85 (Fixed #17),Hurdle Gate,1.0,max,0.85,6.0,3,4.14,2.99,4.62,3.35,4005.7,7.53,0.25,0.0,16.0,71.8,101.6,83.33,23.57,83.33,16.67
+EXP-32,Nominal 6-Hour Horizon (beta=0.2),Windowing Fair,0.2,max,0.5,6.0,3,28.6,18.85,60.5,41.8,1623.0,9.19,0.306,0.0,16.0,10152.5,7952.2,64.4,25.4,67.14,7.1
+EXP-33,Half-Day 12-Hour Horizon (beta=0.2),Windowing Fair,0.2,max,0.5,12.0,3,82.58,0.14,93.83,0.55,259.0,3.67,0.27,0.0,16.0,8551.1,780.6,4.06,0.68,5.01,25.98
+EXP-34,Diurnal 24-Hour Horizon (beta=0.2),Windowing Fair,0.2,max,0.5,24.0,3,10.53,5.78,11.88,6.46,3699.4,7.78,0.322,0.0,16.0,573.2,587.2,80.56,27.5,100.0,0.0
+EXP-34B,"Diurnal 24-Hour Horizon (beta=1.0, #12)",Windowing Fair,1.0,max,0.5,24.0,3,31.03,18.48,67.57,43.69,1326.3,8.86,0.38,0.0,16.0,10937.2,7964.8,75.43,18.26,83.33,18.75

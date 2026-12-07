@@ -23,6 +23,7 @@ from config import (
     SENSOR_COLUMNS,
     RAW_POME_INIT,
     BIOLOGICAL_SAFETY_LIMITS as OPERATIONAL_CONSTRAINTS,
+    BIOLOGICAL_CRASH_LIMITS,
     REACTOR_VOLUME_LITERS,
     MAX_EPISODE_STEPS,
     COMPLIANCE_HOLD_STEPS,
@@ -69,6 +70,8 @@ class POMEReactorEnv(gymnasium.Env):
         self.action_dim = ACTION_DIM
         low_acts = np.array([ACTION_BOUNDS[k][0] for k in ACTION_COLUMNS], dtype=np.float32)
         high_acts = np.array([ACTION_BOUNDS[k][1] for k in ACTION_COLUMNS], dtype=np.float32)
+        # Scale maximum aeration duration dynamically to match decision_horizon_hours (e.g., 24h for Delta_t=24h)
+        high_acts[0] = float(self.decision_horizon_hours)
         self.action_space = spaces.Box(low=low_acts, high=high_acts, dtype=np.float32)
 
         # Observation space: 192 sensor statistical window features + visual latent vector (192 + 32 = 224)
@@ -187,23 +190,56 @@ class POMEReactorEnv(gymnasium.Env):
         )
         self.sensor_history.append(dict(self.current_state))
 
-        # Evaluate Tier-2 biological safety envelope (absorbing failure boundary c_t = 1)
-        violation_reason = None
-        if self.current_state["ph"] < OPERATIONAL_CONSTRAINTS["ph"]["min"]:
-            violation_reason = "alkalinity_crash_ph_low"
-        elif self.current_state["ph"] > OPERATIONAL_CONSTRAINTS["ph"]["max"]:
-            violation_reason = "ph_too_high"
-        elif self.current_state["water_temperature"] > OPERATIONAL_CONSTRAINTS["water_temperature"]["max"]:
-            violation_reason = "thermal_limit_exceeded"
-        elif self.current_state["water_temperature"] < OPERATIONAL_CONSTRAINTS["water_temperature"]["min"]:
-            violation_reason = "thermal_limit_too_low"
-        elif self.current_state["dissolved_oxygen"] < OPERATIONAL_CONSTRAINTS["dissolved_oxygen"]["min"]:
-            violation_reason = "anoxic_collapse_do_low"
+        # Evaluate safety across ALL 1-hour sub-steps so longer horizons (e.g. 12h/24h)
+        # cannot hide inter-step pH/DO excursions.
+        hourly_states = getattr(self.sim, "last_hourly_states", []) or [self.current_state]
+        crash_reason = None
+        ph_violation_reason = None
+        max_ph_excess = 0.0
+        hourly_violations = []
 
+        for hs in hourly_states:
+            h_ph = float(hs.get("ph", self.current_state["ph"]))
+            h_do = float(hs.get("dissolved_oxygen", self.current_state["dissolved_oxygen"]))
+            h_temp = float(hs.get("water_temperature", self.current_state["water_temperature"]))
+
+            # Hard absorbing biological crash check
+            h_crash = False
+            if h_ph < BIOLOGICAL_CRASH_LIMITS["ph"]["min"]:
+                crash_reason = crash_reason or "alkalinity_crash_ph_low"
+                h_crash = True
+            elif h_ph > BIOLOGICAL_CRASH_LIMITS["ph"]["max"]:
+                crash_reason = crash_reason or "ph_too_high_crash"
+                h_crash = True
+            elif h_temp > BIOLOGICAL_CRASH_LIMITS["water_temperature"]["max"]:
+                crash_reason = crash_reason or "thermal_limit_exceeded"
+                h_crash = True
+            elif h_temp < BIOLOGICAL_CRASH_LIMITS["water_temperature"]["min"]:
+                crash_reason = crash_reason or "thermal_limit_too_low"
+                h_crash = True
+            elif h_do < BIOLOGICAL_CRASH_LIMITS["dissolved_oxygen"]["min"]:
+                crash_reason = crash_reason or "anoxic_collapse_do_low"
+                h_crash = True
+
+            # Online CMDP regulatory pH safety check [6.0, 9.0]
+            h_ph_viol = False
+            if h_ph < OPERATIONAL_CONSTRAINTS["ph"]["min"]:
+                ph_violation_reason = ph_violation_reason or "regulatory_ph_low"
+                max_ph_excess = max(max_ph_excess, OPERATIONAL_CONSTRAINTS["ph"]["min"] - h_ph)
+                h_ph_viol = True
+            elif h_ph > OPERATIONAL_CONSTRAINTS["ph"]["max"]:
+                ph_violation_reason = ph_violation_reason or "regulatory_ph_high"
+                max_ph_excess = max(max_ph_excess, h_ph - OPERATIONAL_CONSTRAINTS["ph"]["max"])
+                h_ph_viol = True
+
+            hourly_violations.append(1 if (h_crash or h_ph_viol) else 0)
+
+        violation_reason = crash_reason or ph_violation_reason
+        is_absorbing_crash = crash_reason is not None
         c_t = 1.0 if violation_reason is not None else 0.0
         photo_gain_g = float(self.sim.last_photo_gain_gl * REACTOR_VOLUME_LITERS)
 
-        if c_t == 1.0:
+        if is_absorbing_crash:
             # Transition directly into absorbing violation state
             self.is_terminal_violation = True
             obs = self._get_obs(is_violated=True)
@@ -220,9 +256,12 @@ class POMEReactorEnv(gymnasium.Env):
             )
             info = {
                 "violation": True,
-                "reason": violation_reason,
+                "ph_violation": ph_violation_reason is not None,
+                "reason": crash_reason,
                 "absorbing_violation": True,
                 "c_t": 1.0,
+                "hourly_violations": hourly_violations,
+                "n_hourly_violations": int(sum(hourly_violations)),
                 "raw_sensors": dict(self.current_state),
                 **info_rew,
             }
@@ -242,7 +281,7 @@ class POMEReactorEnv(gymnasium.Env):
         terminated = is_compliant_terminal
         truncated = is_max_steps and not is_compliant_terminal
 
-        # Compute explicit rig reward
+        # Compute explicit rig reward (add non-absorbing CMDP penalty if pH exited [6.0, 9.0])
         r_rig, info_rew = compute_rig_reward(
             s_prev,
             a_clipped,
@@ -252,11 +291,19 @@ class POMEReactorEnv(gymnasium.Env):
             dt_hours=self.decision_horizon_hours,
             photo_biomass_gain_g=photo_gain_g,
         )
+        ph_constraint_penalty = (10.0 + 15.0 * max_ph_excess) if ph_violation_reason is not None else 0.0
+        r_step_total = float(r_rig - ph_constraint_penalty)
 
-        obs = self._get_obs(is_violated=False)
+        obs = self._get_obs(is_violated=(c_t == 1.0))
         info = {
-            "violation": False,
-            "c_t": 0.0,
+            "violation": bool(c_t == 1.0),
+            "ph_violation": ph_violation_reason is not None,
+            "reason": ph_violation_reason,
+            "absorbing_violation": False,
+            "c_t": float(c_t),
+            "ph_constraint_penalty": float(ph_constraint_penalty),
+            "hourly_violations": hourly_violations,
+            "n_hourly_violations": int(sum(hourly_violations)),
             "compliant": is_ok,
             "sustained_compliance": is_compliant_terminal,
             "biomass_gl": self.biomass,
@@ -265,7 +312,7 @@ class POMEReactorEnv(gymnasium.Env):
             **info_rew,
         }
 
-        return obs, r_rig, terminated, truncated, info
+        return obs, r_step_total, terminated, truncated, info
 
     def _get_obs(self, is_violated: bool = False) -> np.ndarray:
         """

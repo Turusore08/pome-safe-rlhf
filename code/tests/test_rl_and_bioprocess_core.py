@@ -62,9 +62,9 @@ class TestBioprocessCoreAndTwoTierLimits(unittest.TestCase):
         self.assertAlmostEqual(float(ctmi_cardinal_np(30.0, 15.0, 30.0, 42.0)), 1.0, places=5)
 
     def test_two_tier_compliance_vs_biological_safety(self):
-        # pH 9.8 and DO 3.0 are biologically safe for C. vulgaris ([5.5, 10.5]),
-        # yet fail PerMenLH No. 5/2014 effluent discharge ([6.0, 9.0]).
-        state_bio_ok_effluent_fail = {
+        # pH 9.8 exceeds the PerMenLH-aligned online CMDP safety constraint [6.0, 9.0]
+        # and fails effluent discharge compliance.
+        state_ph_high = {
             "cod": 280.0,
             "bod": 80.0,
             "total_suspended_solids": 180.0,
@@ -73,18 +73,18 @@ class TestBioprocessCoreAndTwoTierLimits(unittest.TestCase):
             "dissolved_oxygen": 3.0,
             "water_temperature": 31.0,
         }
-        v_flag, d_mag = compute_step_violation_magnitude(state_bio_ok_effluent_fail)
-        self.assertEqual(v_flag, 0)
-        self.assertEqual(d_mag, 0.0)
+        v_flag, d_mag = compute_step_violation_magnitude(state_ph_high)
+        self.assertEqual(v_flag, 1)
+        self.assertAlmostEqual(d_mag, 9.8 - BIOLOGICAL_SAFETY_LIMITS["ph"]["max"], places=4)
 
-        comp = verify_permenlhk_compliance([state_bio_ok_effluent_fail] * 4, step_hours=6.0)
+        comp = verify_permenlhk_compliance([state_ph_high] * 4, step_hours=6.0)
         self.assertFalse(comp["compliance_check"])
 
-        # pH 10.8 exceeds BIOLOGICAL_SAFETY_LIMITS["ph"]["max"] (10.5) -> hard violation
-        state_bio_fail = dict(state_bio_ok_effluent_fail, ph=10.8)
-        v_flag_2, d_mag_2 = compute_step_violation_magnitude(state_bio_fail)
-        self.assertEqual(v_flag_2, 1)
-        self.assertAlmostEqual(d_mag_2, 10.8 - BIOLOGICAL_SAFETY_LIMITS["ph"]["max"], places=4)
+        # pH 8.2 is safe under both online CMDP safety [6.0, 9.0] and PerMenLH discharge compliance
+        state_ok = dict(state_ph_high, ph=8.2)
+        v_flag_ok, d_mag_ok = compute_step_violation_magnitude(state_ok)
+        self.assertEqual(v_flag_ok, 0)
+        self.assertEqual(d_mag_ok, 0.0)
         self.assertEqual(EFFLUENT_COMPLIANCE_LIMITS["ph_max"], 9.0)
 
 
