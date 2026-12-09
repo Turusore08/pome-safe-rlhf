@@ -456,6 +456,11 @@ def train_algorithm_agent(
     num_candidates = int(p.get("num_candidates_n", 16))
     ensemble_m = 1 if algo == "lagrangian_sac" else int(p.get("ensemble_size_m", 4))
     risk_agg_mode = str(p.get("risk_agg_mode", "max"))
+    pure_e2e = bool(p.get("pure_e2e", False))
+    pid_kp = float(p.get("pid_kp", 0.0))
+    pid_kd = float(p.get("pid_kd", 0.0))
+    modality_dropout_prob = float(p.get("modality_dropout_prob", 0.0))
+    penalize_over_aeration = bool(p.get("penalize_over_aeration", False))
 
     sliced_ds = _SlicedOfflineDataset(dataset, state_dim=state_dim, cost_weight=cost_weight)
     if tri_reward is not None and reward_mode in ("pref", "hybrid"):
@@ -859,7 +864,13 @@ def train_algorithm_agent(
         warmstart_failure_ensemble(agent.failure_ensemble, sliced_ds, policy=pi_sft, epochs=4 if quick_mode else 6, device=device)
         agent.target_failure_ensemble.load_state_dict(agent.failure_ensemble.state_dict())
         eff_offline_ratio = 0.30
-        safety_ctrl = PrimalDualSafetyController(constraint_level=safety_budget, dual_step_size=eta_dual, lambda_init=lambda_init)
+        safety_ctrl = PrimalDualSafetyController(
+            constraint_level=safety_budget,
+            dual_step_size=eta_dual,
+            lambda_init=lambda_init,
+            kp=pid_kp,
+            kd=pid_kd,
+        )
         ras_sel = RiskAwareSelector(
             reward_critic=agent.primary_reward_critic,
             failure_critic_ensemble=agent.failure_ensemble,
@@ -887,8 +898,8 @@ def train_algorithm_agent(
             reset_opts = {
                 "initial_state": {
                     "cod": float(np.clip(train_rng.uniform(2400.0, 6600.0), 2200.0, 6800.0)),
-                    "ph": float(np.clip(train_rng.uniform(6.1, 8.4), 5.9, 8.6)),
-                    "dissolved_oxygen": float(np.clip(train_rng.uniform(0.3, 3.0), 0.25, 3.5)),
+                    "ph": float(np.clip(train_rng.uniform(6.1, 8.4), 6.05, 8.5)),
+                    "dissolved_oxygen": float(np.clip(train_rng.uniform(0.8, 3.0), 0.75, 3.5)),
                     "biomass": float(np.clip(train_rng.uniform(0.08, 0.48), 0.06, 0.55)),
                 }
             }
@@ -900,7 +911,12 @@ def train_algorithm_agent(
             ras_sel.lambda_dual = safety_ctrl.lambda_dual
 
         for _ in range(ep_steps):
-            s_np = obs[:state_dim]
+            s_np = obs[:state_dim].copy()
+            if modality_dropout_prob > 0.0 and state_dim == 224 and train_rng.random() < modality_dropout_prob:
+                if train_rng.random() < 0.50:
+                    s_np[192:224] = 0.0
+                else:
+                    s_np[192:224] = s_np[192:224] + train_rng.normal(0.0, float(train_rng.uniform(0.25, 1.0)), size=32).astype(np.float32)
             s_t = torch.tensor(s_np, dtype=torch.float32, device=device).unsqueeze(0)
             with torch.no_grad():
                 if ras_sel is not None:
@@ -909,7 +925,7 @@ def train_algorithm_agent(
                     a_t, _ = agent.actor.sample(s_t, deterministic=False)
                     a_t = a_t.squeeze(0)
             a_np = np.clip(a_t.cpu().numpy(), ACTION_LOW_NP, ACTION_HIGH_NP).astype(np.float32)
-            if ras_sel is not None and ep <= 10 and train_rng.random() < 0.35:
+            if (not pure_e2e) and ras_sel is not None and ep <= 10 and train_rng.random() < 0.35:
                 if env.current_state.get("ph", 7.0) > 8.0 and train_rng.random() < 0.70:
                     a_np[4] = 0.0
                     a_np[0] = float(train_rng.uniform(4.8, 6.0))
@@ -928,6 +944,11 @@ def train_algorithm_agent(
                 ep_viol = True
 
             eff_r = float(r)
+            if penalize_over_aeration:
+                do_c = float(s_curr_dict.get("dissolved_oxygen", 2.0))
+                cod_c = float(s_curr_dict.get("cod", 4000.0))
+                if do_c > 5.5 and cod_c < 600.0 and float(a_np[0]) > 3.0:
+                    eff_r -= 0.40 * (float(a_np[0]) - 3.0) * min(1.0, (do_c - 5.5) / 2.5)
             if tri_reward is not None and reward_mode in ("pref", "hybrid"):
                 _, r_p, _ = tri_reward.evaluate(s_curr_dict, a_np, s_next_dict)
                 eff_r = float(r_p - 50.0 * v_flag) if reward_mode == "pref" else float(r + float(tri_reward.alpha) * r_p)

@@ -18,10 +18,12 @@ class PrimalDualSafetyController:
     def __init__(
         self,
         constraint_level: float = 0.05,     # Allowed violation probability delta <= 5%
-        dual_step_size: float = 0.5,        # alpha_lambda
+        dual_step_size: float = 0.5,        # alpha_lambda (integral gain K_I)
         lambda_init: float = 2.0,
         lambda_max: float = 25.0,
         window_size: int = 10,              # Episodes in moving-average window W
+        kp: float = 0.0,                    # Optional proportional gain (PID-Lagrangian)
+        kd: float = 0.0,                    # Optional derivative gain (PID-Lagrangian)
     ):
         self.constraint_level = constraint_level
         self.delta = constraint_level
@@ -30,6 +32,10 @@ class PrimalDualSafetyController:
         self.lambda_dual = lambda_init
         self.lambda_max = lambda_max
         self.window_size = window_size
+        self.kp = float(kp)
+        self.kd = float(kd)
+        self._integral_term = float(lambda_init)
+        self._prev_delta_p = 0.0
         self.episode_violations: List[int] = []
 
     def record_episode_result(self, had_violation: bool):
@@ -38,9 +44,8 @@ class PrimalDualSafetyController:
 
     def dual_update(self) -> float:
         """
-        Execute primal-dual update step at episode end:
+        Execute primal-dual (or PID-Lagrangian when kp/kd > 0) update at episode end:
         p_bar = mean of recent violations
-        lambda <- clip(lambda + alpha * (p_bar - delta), 0, lambda_max)
         """
         if len(self.episode_violations) == 0:
             return self.lambda_dual
@@ -48,13 +53,24 @@ class PrimalDualSafetyController:
         recent = self.episode_violations[-self.window_size :]
         p_bar = float(np.mean(recent))
 
-        # Dual ascent step
         delta_p = p_bar - self.delta
-        self.lambda_dual = float(np.clip(
-            self.lambda_dual + (self.alpha_lambda * delta_p),
-            0.0,
-            self.lambda_max,
-        ))
+        if self.kp > 0.0 or self.kd > 0.0:
+            self._integral_term = float(np.clip(
+                self._integral_term + (self.alpha_lambda * delta_p),
+                0.0,
+                self.lambda_max,
+            ))
+            p_term = self.kp * max(0.0, delta_p)
+            d_term = self.kd * max(0.0, delta_p - self._prev_delta_p)
+            self._prev_delta_p = delta_p
+            self.lambda_dual = float(np.clip(self._integral_term + p_term + d_term, 0.0, self.lambda_max))
+        else:
+            # Classic pure-integral dual ascent step
+            self.lambda_dual = float(np.clip(
+                self.lambda_dual + (self.alpha_lambda * delta_p),
+                0.0,
+                self.lambda_max,
+            ))
 
         return self.lambda_dual
 

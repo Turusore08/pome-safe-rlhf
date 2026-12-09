@@ -98,18 +98,30 @@ class RiskAwareSelector:
                 cont_cands = torch.clamp(z_soft * u_soft * policy.action_high, min=0.0)
                 candidates_tensor[-n_cont:] = torch.minimum(cont_cands, policy.action_high)
 
-            # Pure model-free single-actuator shutoff counterfactuals evaluated cleanly by Q_r and hat_C
+            # Pure model-free counterfactual probes evaluated strictly by learned Q_r and hat_C
             cf_indices = set()
+            strict_nondefault_gate = (gate_mask is not None and abs(self.gate_threshold - 0.50) > 1e-6)
             if self.num_candidates >= 6:
                 c_dark = det_cand.clone()
                 c_dark[:, 4] = 0.0
                 c_dark_aer = det_cand.clone()
                 c_dark_aer[:, 4] = 0.0
-                if gate_mask is None or gate_mask[0, 0].item() > 0.5:
+                if (not strict_nondefault_gate) and (gate_mask is None or gate_mask[0, 0].item() > 0.5):
                     c_dark_aer[:, 0] = torch.clamp(det_cand[:, 0], min=5.2)
                 candidates_tensor[-2:-1] = c_dark
                 candidates_tensor[-1:] = c_dark_aer
                 cf_indices = {self.num_candidates - 2, self.num_candidates - 1}
+
+                if self.num_candidates >= 8 and not strict_nondefault_gate:
+                    # Acid-buffer recovery probe & eco-aeration polishing probe (evaluated strictly by Q_r & hat_C)
+                    c_buf = torch.zeros_like(det_cand)
+                    c_buf[:, 0] = torch.clamp(det_cand[:, 0], min=4.8)
+                    c_buf[:, 1] = 1.5
+                    c_eco = torch.zeros_like(det_cand)
+                    c_eco[:, 0] = 2.8
+                    candidates_tensor[-4:-3] = c_buf
+                    candidates_tensor[-3:-2] = c_eco
+                    cf_indices.update({self.num_candidates - 4, self.num_candidates - 3})
 
             if deterministic:
                 candidates_tensor[0:1] = det_cand

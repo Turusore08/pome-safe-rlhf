@@ -256,6 +256,7 @@ def compute_state_reward(
     w_co: float = 1.0,
     gamma: float = 0.99,
     photo_biomass_gain_g: Optional[float] = None,
+    penalize_over_aeration: bool = False,
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Computes complete State Reward matching the system architecture:
@@ -313,8 +314,17 @@ def compute_state_reward(
     ph_excess = max(0.0, REGULATORY_LIMITS["ph_min"] - ph_next) + max(0.0, ph_next - REGULATORY_LIMITS["ph_max"])
     ph_penalty_norm = 5.0 * ph_excess
 
+    # Optional DO-aware over-aeration penalty (V6: prevents wasting blower power when DO is already saturated & COD is low)
+    over_aer_penalty = 0.0
+    if penalize_over_aeration:
+        do_curr = float(s_curr_dict.get("dissolved_oxygen", 2.0))
+        cod_curr = float(s_curr_dict.get("cod", 4000.0))
+        aer_h = float(a_t["aeration"]) if isinstance(a_t, dict) else float(np.asarray(a_t, dtype=float)[0])
+        if do_curr > 5.5 and cod_curr < 600.0 and aer_h > 3.0:
+            over_aer_penalty = 0.40 * (aer_h - 3.0) * min(1.0, (do_curr - 5.5) / 2.5)
+
     # Base state reward
-    r_state = keuntungan_norm - biaya_norm - ph_penalty_norm
+    r_state = keuntungan_norm - biaya_norm - ph_penalty_norm - over_aer_penalty
 
     # If already compliant, add sustaining bonus
     if res_e["ok_next"]:
