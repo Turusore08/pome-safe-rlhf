@@ -1,0 +1,9 @@
+metric,v61_mean,v61_sd,v61_median,pi_mean,pi_sd,pi_median,diff_v61_minus_pi,ci95_low,ci95_high,test_type,p_value,significant_005
+"Biaya Operasi per Batch 2,5 L (Rp)",7080.456,2486.165,7231.322,7812.702,1904.253,8285.937,-732.246,-1232.485,-241.771,Wilcoxon berpasangan,0.00038765,Ya
+Skor Pareto Resmi (0–100),80.726,20.189,88.764,82.644,19.254,88.003,-1.918,-5.567,1.822,Wilcoxon berpasangan,0.13031,Tidak
+Penurunan COD (%),89.251,22.32,96.281,90.843,21.109,96.149,-1.592,-5.554,2.322,Wilcoxon berpasangan,0.15163,Tidak
+Tingkat Pelanggaran per Jam (%),4.24,8.333,0.0,2.768,9.607,0.0,1.472,-0.614,3.35,Wilcoxon berpasangan,0.0010679,Ya
+Hari Kepatuhan (hari),11.947,2.057,11.25,10.893,1.402,10.5,1.055,0.652,1.465,Wilcoxon berpasangan,3.1708e-08,Ya
+Konsumsi Energi Listrik (kWh/batch),4.144,1.394,4.216,5.229,1.31,5.548,-1.085,-1.379,-0.792,Wilcoxon berpasangan,1.7205e-12,Ya
+Kepatuhan Penuh PerMenLH (%),81.0,39.23,100.0,94.0,23.75,100.0,-13.0,-21.0,-6.0,"McNemar (V6.1+/PI-=2, V6.1-/PI+=15)",0.0036093,Ya
+Tingkat Pelanggaran Episode (%),45.0,49.75,0.0,12.0,32.5,0.0,33.0,21.0,45.0,"McNemar (V6.1+/PI-=40, V6.1-/PI+=7)",3.0462e-06,Ya

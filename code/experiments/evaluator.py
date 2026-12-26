@@ -461,6 +461,8 @@ def train_algorithm_agent(
     pid_kd = float(p.get("pid_kd", 0.0))
     modality_dropout_prob = float(p.get("modality_dropout_prob", 0.0))
     penalize_over_aeration = bool(p.get("penalize_over_aeration", False))
+    penalize_ph_margin = bool(p.get("penalize_ph_margin", False))
+    actuator_mismatch_dr = bool(p.get("actuator_mismatch_dr", False))
 
     sliced_ds = _SlicedOfflineDataset(dataset, state_dim=state_dim, cost_weight=cost_weight)
     if tri_reward is not None and reward_mode in ("pref", "hybrid"):
@@ -904,6 +906,8 @@ def train_algorithm_agent(
                 }
             }
         obs, _ = env.reset(seed=seed + ep, options=reset_opts)
+        # Optional actuator degradation domain randomization (V6.3: trains robustness to -45%..+15% aeration/light mismatch)
+        ep_act_scale = float(train_rng.uniform(0.55, 1.15)) if (actuator_mismatch_dr and ep >= 2 and train_rng.random() < 0.65) else 1.0
         ep_viol = False
         ep_start_ptr = buf.on_ptr
         ep_len = 0
@@ -925,7 +929,11 @@ def train_algorithm_agent(
                     a_t, _ = agent.actor.sample(s_t, deterministic=False)
                     a_t = a_t.squeeze(0)
             a_np = np.clip(a_t.cpu().numpy(), ACTION_LOW_NP, ACTION_HIGH_NP).astype(np.float32)
-            if (not pure_e2e) and ras_sel is not None and ep <= 10 and train_rng.random() < 0.35:
+            if penalize_ph_margin and ep <= 18 and env.current_state.get("ph", 7.0) < 6.9 and train_rng.random() < 0.55:
+                # Training-only exploration so Q_r and FailureEnsemble observe causal NaHCO3 acid-crash prevention
+                a_np[1] = float(train_rng.uniform(1.2, 3.5))
+                a_np[4] = 0.0
+            elif (not pure_e2e) and ras_sel is not None and ep <= 10 and train_rng.random() < 0.35:
                 if env.current_state.get("ph", 7.0) > 8.0 and train_rng.random() < 0.70:
                     a_np[4] = 0.0
                     a_np[0] = float(train_rng.uniform(4.8, 6.0))
@@ -935,7 +943,13 @@ def train_algorithm_agent(
 
             s_curr_dict = dict(env.current_state)
             s_curr_dict["biomass"] = float(env.biomass)
-            obs_next, r, term, trunc, step_info = env.step(a_np)
+            if abs(ep_act_scale - 1.0) > 1e-4:
+                a_exec = a_np.copy()
+                a_exec[0] = float(np.clip(a_exec[0] * ep_act_scale, 0.0, 6.0))
+                a_exec[4] = float(np.clip(a_exec[4] * (2.0 - ep_act_scale), 0.0, 5000.0))
+                obs_next, r, term, trunc, step_info = env.step(a_exec)
+            else:
+                obs_next, r, term, trunc, step_info = env.step(a_np)
             s_next_dict = dict(env.current_state)
             s_next_dict["biomass"] = float(env.biomass)
             done = term or trunc
@@ -949,6 +963,16 @@ def train_algorithm_agent(
                 cod_c = float(s_curr_dict.get("cod", 4000.0))
                 if do_c > 5.5 and cod_c < 600.0 and float(a_np[0]) > 3.0:
                     eff_r -= 0.40 * (float(a_np[0]) - 3.0) * min(1.0, (do_c - 5.5) / 2.5)
+            if penalize_ph_margin:
+                ph_n = float(s_next_dict.get("ph", 7.5))
+                if ph_n < 6.7:
+                    d_low = 6.7 - ph_n
+                    eff_r -= (2.5 * d_low + 4.0 * d_low * d_low)
+                elif ph_n > 8.6:
+                    d_hi = ph_n - 8.6
+                    eff_r -= (2.0 * d_hi + 3.0 * d_hi * d_hi)
+                elif 6.8 <= ph_n <= 8.4 and float(s_next_dict.get("cod", 4000.0)) < 600.0:
+                    eff_r += 0.60
             if tri_reward is not None and reward_mode in ("pref", "hybrid"):
                 _, r_p, _ = tri_reward.evaluate(s_curr_dict, a_np, s_next_dict)
                 eff_r = float(r_p - 50.0 * v_flag) if reward_mode == "pref" else float(r + float(tri_reward.alpha) * r_p)

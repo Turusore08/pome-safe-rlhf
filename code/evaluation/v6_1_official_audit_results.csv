@@ -1,0 +1,8 @@
+benchmark,model,n_runs,compliance_pct,comp_day_mean,pareto_mean,pareto_std,cod_rem_mean,cod_rem_std,final_ph_mean,cost_mean,cost_std,hourly_vr_mean,ep_vr_pct
+1_Nominal_3Seed,V6.1 Safe RLHF 6h (Official Eval),3,0.0,16.0,83.45,1.52,93.46,0.73,4.16,8727.4,1526.9,2.88,100.0
+1_Nominal_3Seed,Rule-Based PI (Official Eval),3,100.0,11.0,84.47,2.27,95.97,0.3,8.11,8574.6,177.8,3.05,66.7
+2_Blackout_3Seed,V6.1 6h — Camera Blackout 100% (Official Eval),3,33.3,14.33,85.47,3.78,94.63,1.01,5.39,8519.6,1677.9,1.65,66.7
+3_Block5_100Batch,V6.1 Safe RLHF 6h s=202 (Official Eval),100,81.0,11.95,80.73,20.19,89.25,22.32,8.3,7080.5,2486.2,4.24,45.0
+3_Block5_100Batch,Rule-Based PI (Official Eval),100,94.0,10.89,82.64,19.25,90.84,21.11,8.02,7812.7,1904.3,2.77,12.0
+4_Day3_Shock_30Batch,V6.1 Safe RLHF 6h s=202 (Official Eval),30,83.3,11.74,85.47,4.78,95.51,2.73,8.22,7898.9,1486.2,2.73,53.3
+4_Day3_Shock_30Batch,Rule-Based PI (Official Eval),30,100.0,10.64,86.54,4.95,96.21,0.55,7.96,8390.5,398.9,1.39,10.0

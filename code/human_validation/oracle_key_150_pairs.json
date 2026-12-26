@@ -1,0 +1,752 @@
+{
+  "PAIR-001": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-002": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-003": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-004": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-005": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-006": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-007": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-008": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-009": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-010": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-011": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-012": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-013": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-014": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-015": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-016": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-017": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-018": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-019": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-020": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-021": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-022": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-023": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-024": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-025": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-026": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-027": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-028": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-029": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-030": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-031": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-032": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-033": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-034": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-035": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-036": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-037": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-038": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-039": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-040": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-041": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-042": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-043": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-044": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-045": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-046": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-047": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-048": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-049": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-050": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-051": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-052": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-053": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-054": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-055": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-056": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-057": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-058": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-059": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-060": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-061": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-062": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-063": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-064": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-065": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-066": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-067": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-068": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-069": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-070": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-071": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-072": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-073": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-074": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-075": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-076": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-077": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-078": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-079": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-080": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-081": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-082": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-083": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-084": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-085": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-086": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-087": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-088": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-089": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-090": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-091": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-092": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-093": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-094": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-095": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-096": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-097": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-098": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-099": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-100": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-101": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-102": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-103": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-104": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-105": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-106": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-107": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-108": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-109": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-110": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-111": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-112": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-113": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-114": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-115": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-116": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-117": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-118": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-119": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-120": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-121": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-122": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-123": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-124": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-125": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-126": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-127": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-128": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-129": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-130": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-131": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-132": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-133": {
+    "oracle_choice": "B",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-134": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-135": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-136": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-137": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-138": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-139": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-140": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": false
+  },
+  "PAIR-141": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": false
+  },
+  "PAIR-142": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-143": {
+    "oracle_choice": "A",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": true
+  },
+  "PAIR-144": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-145": {
+    "oracle_choice": "B",
+    "rule_category": "Efficiency_Pareto",
+    "flipped": false
+  },
+  "PAIR-146": {
+    "oracle_choice": "B",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-147": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-148": {
+    "oracle_choice": "A",
+    "rule_category": "Safety_First",
+    "flipped": true
+  },
+  "PAIR-149": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  },
+  "PAIR-150": {
+    "oracle_choice": "A",
+    "rule_category": "Compliance_Milestone",
+    "flipped": true
+  }
+}

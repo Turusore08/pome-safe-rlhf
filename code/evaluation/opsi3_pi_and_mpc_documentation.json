@@ -1,0 +1,23 @@
+{
+  "rule_based_pi": {
+    "controller": "Rule-Based PI + pH-Deadband Feedback (RuleBasedPIController)",
+    "aeration_law": "u_aer = clip(4.2 + 0.9*(6.2 - DO) + 0.12*int_err, 1.5, 6.0), floor 4.5 h/6h when COD > 350 mg/L; anti-windup int_err in [-10, 15]",
+    "led_schedule": "0 lux if pH >= 8.65 or COD <= 600; 600 lux if pH >= 8.10; 1800 lux if COD > 1500; else 1000 lux",
+    "nahco3_law": "clip((6.9 - pH)*2.5, 0, 3.0) g if pH < 6.8 else 0",
+    "inoculum_law": "25.0 mL at step 0 if biomass < 0.28 g/L; molasses = 0",
+    "tuning_note": "Tuned manually to guarantee robust PerMenLH compliance (94.0%) across 100 unseen POME batches, at the expense of higher aeration energy (5.23 kWh/batch)."
+  },
+  "gain_scheduled_pi_ff": {
+    "controller": "Gain-Scheduled / Feedforward PI (PI-FF)",
+    "aeration_law": "3-stage DO setpoint (6.0 mg/L for COD>900; 4.5 for 350<COD<=900; 3.8 for COD<=350), Kp=0.85, Ki=0.10, CO2-stripping cap when pH >= 8.80",
+    "led_schedule": "Linear ramp-down from 1400 lux at pH 8.00 to 0 lux at pH >= 8.55 or COD <= 550",
+    "nahco3_law": "Proportional below pH 6.95 + feedforward 0.6 g when NH3 > 45 mg/L and pH < 7.35 (late-stage nitrification guard)"
+  },
+  "mechanistic_nmpc": {
+    "controller": "Receding-Horizon Nonlinear MPC (CEM-NMPC, H = 4 steps = 24 hours)",
+    "internal_model": "Exact mechanistic BioprocessDynamics ODE (full state access: cod_fast, cod_slow, dic_mol, z_net, detritus_mg, biomass)",
+    "optimizer": "Cross-Entropy Method shooting (24 rollouts x 2 iterations, 6 elites, 6 domain anchors, warm-started shifted horizon)",
+    "objective": "Operational cost (IDR) + PerMenLH excess penalties (COD, NH3, TSS) + strict hourly pH [6.0, 9.0] and DO >= 0.35 barrier",
+    "practical_caveat": "White-box upper bound requiring full unobservable internal states (dic_mol, z_net, cod_fast/slow) and higher compute per step."
+  }
+}
