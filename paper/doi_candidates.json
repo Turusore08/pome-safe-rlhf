@@ -1,0 +1,464 @@
+{
+  "Mirda2026HCR": {
+    "doi": "10.1109/iaict71158.2026.11620915",
+    "score": 0.346,
+    "source": "crossref",
+    "title": "Hurdle Chained Regression for Optimizing Microalgae Treatment Dosing toward Low-Cost and High-Performance POME Bioremediation",
+    "matched_title": "Machine Learning Prediction of Light Intensity and Aeration Treatment for Microalgae-Based POME Remediation with Edge Inference Evaluation",
+    "bib_year": "2026",
+    "crossref_year": "2026",
+    "year_match": true
+  },
+  "Mihaly2026": {
+    "doi": "10.1016/j.clet.2026.101207",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Wastewater treatment plant operation optimization towards energy efficiency and reduced effluent loading based on optimized data-driven models",
+    "matched_title": "Wastewater treatment plant operation optimization towards energy efficiency and reduced effluent loading based on optimized data-driven models",
+    "bib_year": "2026",
+    "crossref_year": "2026",
+    "year_match": true
+  },
+  "Sanaye2026CET": {
+    "doi": "10.1016/j.clet.2026.101199",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Thermo-economic optimization of retrofitting an existing waste water treatment plant with adding digester and gas engine CHP equipment"
+  },
+  "Tercenio2026CET": {
+    "doi": "10.1016/j.clet.2026.101167",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Fuzzy optimization of electrocoagulation for oil and grease removal from palm oil mill effluent"
+  },
+  "Warjoto2026": {
+    "doi": "10.1016/j.clet.2026.101250",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "High-throughput nutrient optimisation of microalgae cultivation for sustainable post-mining land use",
+    "matched_title": "High-throughput nutrient optimisation of microalgae cultivation for sustainable post-mining land use",
+    "bib_year": "2026",
+    "crossref_year": "2026",
+    "year_match": true
+  },
+  "FerreiraCarraro2022CET": {
+    "doi": "10.1016/j.clet.2022.100466",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Microalgae bioremediation and CO$_2$ fixation of industrial wastewater"
+  },
+  "Som2021": {
+    "doi": "10.1016/j.clet.2021.100075",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Kinetics and performance study of ultrasonic-assisted membrane anaerobic system using Monod model for palm oil mill effluent (POME) treatment",
+    "matched_title": "Kinetics and performance study of ultrasonic-assisted membrane anaerobic system using Monod Model for Palm Oil Mill Effluent (POME) treatment",
+    "bib_year": "2021",
+    "crossref_year": "2021",
+    "year_match": true
+  },
+  "Tan2021CET": {
+    "doi": "10.1016/j.clet.2021.100079",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Towards cleaner production in palm oil industry: Advanced treatment of biologically-treated POME using palm kernel shell-based adsorbent"
+  },
+  "Petsagkourakis2020": {
+    "doi": "10.1016/j.compchemeng.2019.106649",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Reinforcement learning for batch bioprocess optimization"
+  },
+  "Mowbray2022": {
+    "doi": "10.1016/j.compchemeng.2021.107630",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "Safe chance constrained reinforcement learning for batch process control"
+  },
+  "Nian2020": {
+    "doi": "10.1016/j.compchemeng.2020.106886",
+    "score": 1.0,
+    "source": "local publisher PDF",
+    "title": "A review on reinforcement learning: Introduction and applications in industrial process control"
+  },
+  "Pataro2023": {
+    "doi": "10.1016/j.conengprac.2023.105619",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "A learning-based model predictive strategy for pH control in raceway photobioreactors with freshwater and wastewater cultivation media",
+    "matched_title": "A learning-based model predictive strategy for pH control in raceway photobioreactors with freshwater and wastewater cultivation media",
+    "bib_year": "2023",
+    "crossref_year": "2023",
+    "year_match": true
+  },
+  "Yoo2016": {
+    "doi": "10.1007/s00449-016-1602-0",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Optimization of microalgal photobioreactor system using model predictive control with experimental validation",
+    "matched_title": "Optimization of microalgal photobioreactor system using model predictive control with experimental validation",
+    "bib_year": "2016",
+    "crossref_year": "2016",
+    "year_match": true
+  },
+  "Berenguel2004": {
+    "doi": "10.1016/j.jprocont.2003.07.001",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Model predictive control of pH in tubular photobioreactors",
+    "matched_title": "Model predictive control of pH in tubular photobioreactors",
+    "bib_year": "2004",
+    "crossref_year": "2004",
+    "year_match": true
+  },
+  "Mirda2025ICoCSETI": {
+    "doi": "10.1109/icocseti63724.2025.11019111",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Water quality sensor noise classification based on drone movement using machine learning",
+    "matched_title": "Water Quality Sensor Noise Classification based on Drone Movement using Machine Learning",
+    "bib_year": "2025",
+    "crossref_year": "2025",
+    "year_match": true
+  },
+  "Putri2026CEJA": {
+    "doi": "10.1016/j.ceja.2026.101065",
+    "score": 0.991,
+    "source": "crossref",
+    "title": "Cross-attention feature fusion network for robust estimation of Cd and Pb in water samples using cyclic voltammetry",
+    "matched_title": "Cross-Attention Feature Fusion network for robust estimation of Cd2+ and Pb2+ in water samples using Cyclic Voltammetry",
+    "bib_year": "2026",
+    "crossref_year": "2026",
+    "year_match": true
+  },
+  "Haryono2024Access": {
+    "doi": "10.1109/access.2024.3506658",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Permuted temporal Kolmogorov-Arnold networks for stock price forecasting using generative aspect-based sentiment analysis",
+    "matched_title": "Permuted Temporal Kolmogorov-Arnold Networks for Stock Price Forecasting Using Generative Aspect-Based Sentiment Analysis",
+    "bib_year": "2024",
+    "crossref_year": "2024",
+    "year_match": true
+  },
+  "Haryono2023Access": {
+    "doi": "10.1109/access.2023.3298445",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Transformer-gated recurrent unit method for predicting stock price based on news sentiments and technical indicators",
+    "matched_title": "Transformer-Gated Recurrent Unit Method for Predicting Stock Price Based on News Sentiments and Technical Indicators",
+    "bib_year": "2023",
+    "crossref_year": "2023",
+    "year_match": true
+  },
+  "Croll2023Review": {
+    "doi": "10.1080/10643389.2023.2183699",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Reinforcement learning applied to wastewater treatment process control optimization: Approaches, challenges, and path forward",
+    "matched_title": "Reinforcement learning applied to wastewater treatment process control optimization: Approaches, challenges, and path forward",
+    "bib_year": "2023",
+    "crossref_year": "2023",
+    "year_match": true
+  },
+  "Croll2023EST": {
+    "doi": "10.1021/acs.est.3c00353.s001",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Systematic performance evaluation of reinforcement learning algorithms applied to wastewater treatment control optimization",
+    "matched_title": "Systematic Performance Evaluation of Reinforcement Learning Algorithms Applied to Wastewater Treatment Control Optimization",
+    "bib_year": "2023",
+    "crossref_year": "None",
+    "year_match": false
+  },
+  "HernandezDelOlmo2023": {
+    "doi": "10.3390/app13084752",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Advanced control by reinforcement learning for wastewater treatment plants: A comparison with traditional approaches",
+    "matched_title": "Advanced Control by Reinforcement Learning for Wastewater Treatment Plants: A Comparison with Traditional Approaches",
+    "bib_year": "2023",
+    "crossref_year": "2023",
+    "year_match": true
+  },
+  "Chen2021MADRL": {
+    "doi": "10.1016/j.chemosphere.2021.130498",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Optimal control towards sustainable wastewater treatment plants based on multi-agent reinforcement learning",
+    "matched_title": "Optimal control towards sustainable wastewater treatment plants based on multi-agent reinforcement learning",
+    "bib_year": "2021",
+    "crossref_year": "2021",
+    "year_match": true
+  },
+  "Handayani2024": {
+    "doi": "10.1016/j.jics.2024.101132",
+    "score": 0.427,
+    "source": "crossref",
+    "title": "Biogas quality and nutrient remediation in palm oil mill effluent through \\textitChlorella vulgaris cultivation using a photobioreactor",
+    "matched_title": "Optimizing chlorella vulgaris cultivation in an airlift photobioreactor using coconut oil mill effluent (COME) for biodiesel production",
+    "bib_year": "2024",
+    "crossref_year": "2024",
+    "year_match": true
+  },
+  "Cheah2018": {
+    "doi": "10.1016/j.enconman.2018.08.057",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Microalgae cultivation in palm oil mill effluent (POME) for lipid production and pollutants removal",
+    "matched_title": "Microalgae cultivation in palm oil mill effluent (POME) for lipid production and pollutants removal",
+    "bib_year": "2018",
+    "crossref_year": "2018",
+    "year_match": true
+  },
+  "Jijingi2025": {
+    "doi": "10.2139/ssrn.5184266",
+    "score": 0.982,
+    "source": "crossref",
+    "title": "Exploring the potential of \\textitChlorella vulgaris for nutrient removal and biomass accumulation in palm oil mill effluent (POME): A sustainable and green technology approach",
+    "matched_title": "Exploring the Potential of Chlorella Vulgaris for Nutrient Removal and Biomass Accumulation in Palm Oil Mill Effluent (Pome): A Sustainable and Green Technology Approach",
+    "bib_year": "2025",
+    "crossref_year": "2025",
+    "year_match": true
+  },
+  "Nilakandan2026": {
+    "doi": "10.18122/td.2010.boisestate",
+    "score": 0.622,
+    "source": "crossref",
+    "title": "Integrating nutrient recovery from wastewater and CO$_2$ capture by \\textitChlorella vulgaris microalgae under mixotrophic conditions for biofuel production",
+    "matched_title": "Nutrient Recovery from Wastewater by a Consortium of Algae Species for Biofuel Production",
+    "bib_year": "2026",
+    "crossref_year": "None",
+    "year_match": false
+  },
+  "Ratnasari2022": {
+    "doi": "10.1016/j.biortech.2021.126239",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Advances in pretreatment technology for handling the palm oil mill effluent: Challenges and prospects",
+    "matched_title": "Advances in pretreatment technology for handling the palm oil mill effluent: Challenges and prospects",
+    "bib_year": "2022",
+    "crossref_year": "2022",
+    "year_match": true
+  },
+  "Shaw2024": {
+    "doi": "10.1016/j.cej.2024.149826",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Modeling the anaerobic digestion of palm oil mill effluent via physics-informed deep learning",
+    "matched_title": "Modeling the anaerobic digestion of palm oil mill effluent via physics-informed deep learning",
+    "bib_year": "2024",
+    "crossref_year": "2024",
+    "year_match": true
+  },
+  "Mowbray2021": {
+    "doi": "10.1016/j.bej.2021.108054",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Machine learning for biochemical engineering: A review",
+    "matched_title": "Machine learning for biochemical engineering: A review",
+    "bib_year": "2021",
+    "crossref_year": "2021",
+    "year_match": true
+  },
+  "Kusi2024": {
+    "doi": "10.1002/biot.202400361",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Bicarbonate concentration influences carbon utilization rates and biochemical profiles of freshwater and marine microalgae",
+    "matched_title": "Bicarbonate concentration influences carbon utilization rates and biochemical profiles of freshwater and marine microalgae",
+    "bib_year": "2024",
+    "crossref_year": "2024",
+    "year_match": true
+  },
+  "Gao2024": {
+    "doi": "10.21203/rs.3.rs-3058230/v1",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "The effect of light intensity on microalgae biofilm structures and physiology under continuous illumination",
+    "matched_title": "The effect of light intensity on microalgae biofilm structures and physiology under continuous illumination",
+    "bib_year": "2024",
+    "crossref_year": "2023",
+    "year_match": false
+  },
+  "Cui2021": {
+    "doi": "10.1016/j.algal.2021.102364",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Comparative experiments of two novel tubular photobioreactors with an inner aerated tube for microalgal cultivation: Enhanced mass transfer and improved biomass yield",
+    "matched_title": "Comparative experiments of two novel tubular photobioreactors with an inner aerated tube for microalgal cultivation: Enhanced mass transfer and improved biomass yield",
+    "bib_year": "2021",
+    "crossref_year": "2021",
+    "year_match": true
+  },
+  "Decorte2024": {
+    "doi": "10.3390/s24082416",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Missing value imputation of wireless sensor data for environmental monitoring",
+    "matched_title": "Missing Value Imputation of Wireless Sensor Data for Environmental Monitoring",
+    "bib_year": "2024",
+    "crossref_year": "2024",
+    "year_match": true
+  },
+  "Lahari2025": {
+    "doi": "10.1038/s41545-025-00441-x",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "IoT integrated and deep learning assisted electrochemical sensor for multiplexed heavy metal sensing in water samples",
+    "matched_title": "IoT integrated and deep learning assisted electrochemical sensor for multiplexed heavy metal sensing in water samples",
+    "bib_year": "2025",
+    "crossref_year": "2025",
+    "year_match": true
+  },
+  "Benson1984": {
+    "doi": "10.1016/0198-0254(84)93289-8",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "The concentration and isotopic fractionation of oxygen dissolved in freshwater and seawater in equilibrium with the atmosphere",
+    "matched_title": "The concentration and isotopic fractionation of oxygen dissolved in freshwater and seawater in equilibrium with the atmosphere",
+    "bib_year": "1984",
+    "crossref_year": "1984",
+    "year_match": true
+  },
+  "Emerson1975": {
+    "doi": "10.1139/f75-274",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Aqueous ammonia equilibrium calculations: Effect of pH and temperature",
+    "matched_title": "Aqueous Ammonia Equilibrium Calculations: Effect of pH and Temperature",
+    "bib_year": "1975",
+    "crossref_year": "1975",
+    "year_match": true
+  },
+  "Cragg1971": {
+    "doi": "10.2307/1909582",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Some statistical models for limited dependent variables with application to the demand for durable goods",
+    "matched_title": "Some Statistical Models for Limited Dependent Variables with Application to the Demand for Durable Goods",
+    "bib_year": "1971",
+    "crossref_year": "1971",
+    "year_match": true
+  },
+  "Bradley1952": {
+    "doi": "10.2307/2334029",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Rank analysis of incomplete block designs: I. The method of paired comparisons",
+    "matched_title": "Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons",
+    "bib_year": "1952",
+    "crossref_year": "1952",
+    "year_match": true
+  },
+  "Holm1979": {
+    "doi": "10.2307/2531823",
+    "score": 0.8,
+    "source": "crossref",
+    "title": "A simple sequentially rejective multiple test procedure",
+    "matched_title": "An Improved Sequentially Rejective Bonferroni Test Procedure",
+    "bib_year": "1979",
+    "crossref_year": "1987",
+    "year_match": false
+  },
+  "Christiano2017": {
+    "doi": "10.1016/j.oceaneng.2024.120036",
+    "score": 0.82,
+    "source": "crossref",
+    "title": "Deep reinforcement learning from human preferences",
+    "matched_title": "Deep reinforcement learning from human preferences for ROV path tracking",
+    "bib_year": "2017",
+    "crossref_year": "2025",
+    "year_match": false
+  },
+  "Haarnoja2018": {
+    "doi": "10.1016/j.ins.2022.10.022",
+    "score": 0.649,
+    "source": "crossref",
+    "title": "Soft Actor-Critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor",
+    "matched_title": "Entropy regularized actor-critic based multi-agent deep reinforcement learning for stochastic games",
+    "bib_year": "2018",
+    "crossref_year": "2022",
+    "year_match": false
+  },
+  "Nakamoto2023": {
+    "doi": "10.52202/075280-2719",
+    "score": 1.0,
+    "source": "crossref",
+    "title": "Cal-QL: Calibrated offline RL pre-training for efficient online fine-tuning",
+    "matched_title": "Cal-QL: Calibrated Offline RL Pre-Training for Efficient Online Fine-Tuning",
+    "bib_year": "2023",
+    "crossref_year": "2023",
+    "year_match": true
+  },
+  "Stooke2020": {
+    "doi": "10.1109/ijcnn48605.2020.9207641",
+    "score": 0.593,
+    "source": "crossref",
+    "title": "Responsive safety in reinforcement learning by PID Lagrangian methods",
+    "matched_title": "Design of a Reinforcement Learning PID controller",
+    "bib_year": "2020",
+    "crossref_year": "2020",
+    "year_match": true
+  },
+  "Chua2018": {
+    "doi": "10.52843/cassyni.kvtnvy",
+    "score": 0.583,
+    "source": "crossref",
+    "title": "Deep reinforcement learning in a handful of trials using probabilistic dynamics models",
+    "matched_title": "Deep Reinforcement Learning for Fluid Dynamics and Control",
+    "bib_year": "2018",
+    "crossref_year": "2021",
+    "year_match": false
+  },
+  "Kumar2020": {
+    "doi": "10.52202/068431-0125",
+    "score": 0.942,
+    "source": "crossref",
+    "title": "Conservative Q-learning for offline reinforcement learning",
+    "matched_title": "Mildly Conservative Q-Learning for Offline Reinforcement Learning",
+    "bib_year": "2020",
+    "crossref_year": "2022",
+    "year_match": false
+  },
+  "Kostrikov2022": {
+    "doi": "10.1109/wcnc61545.2025.10978817",
+    "score": 0.429,
+    "source": "crossref",
+    "title": "Offline reinforcement learning with implicit Q-learning",
+    "matched_title": "Cosine Similarity Based Adaptive Implicit Q-Learning for Offline Reinforcement Learning",
+    "bib_year": "2022",
+    "crossref_year": "2025",
+    "year_match": false
+  },
+  "Fujimoto2018": {
+    "doi": "10.52202/075280-2902",
+    "score": 0.521,
+    "source": "crossref",
+    "title": "Addressing function approximation error in actor-critic methods",
+    "matched_title": "Decision-Aware Actor-Critic with Function Approximation and Theoretical Guarantees",
+    "bib_year": "2018",
+    "crossref_year": "2023",
+    "year_match": false
+  },
+  "Schulman2017": {
+    "doi": "10.1137/1.9781611974409.ch5",
+    "score": 0.559,
+    "source": "crossref",
+    "title": "Proximal policy optimization algorithms",
+    "matched_title": "Chapter 5: Proximal Algorithms",
+    "bib_year": "2017",
+    "crossref_year": "2016",
+    "year_match": false
+  },
+  "Ray2019": {
+    "doi": "10.1109/iros51168.2021.9635925",
+    "score": 0.709,
+    "source": "crossref",
+    "title": "Benchmarking safe exploration in deep reinforcement learning",
+    "matched_title": "Benchmarking Safe Deep Reinforcement Learning in Aquatic Navigation",
+    "bib_year": "2019",
+    "crossref_year": "2021",
+    "year_match": false
+  }
+}

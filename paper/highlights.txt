@@ -1,0 +1,7 @@
+Highlights
+
+- Safe RLHF doses five actuators in a microalgae POME photobioreactor
+- A hurdle policy handles zero-inflated dosing; removing it raises cost 45%
+- Electricity use fell 20.7% versus rule-based PI on 100 unseen batches
+- An alkalinity guard cut out-of-corridor pH hours from 45.8% to 0.2%
+- Results are simulation-based and calibrated on 14 laboratory batches

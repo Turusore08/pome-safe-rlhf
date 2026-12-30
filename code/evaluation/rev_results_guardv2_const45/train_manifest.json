@@ -1,0 +1,355 @@
+{
+  "elapsed_s": 765.4,
+  "jobs": [
+    {
+      "variant": "safe_rlhf_guard",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 94.96,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_guard_s42.pt"
+    },
+    {
+      "variant": "safe_rlhf_guard",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 35.33,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_guard_s102.pt"
+    },
+    {
+      "variant": "safe_rlhf_guard",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 133.16,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_guard_s202.pt"
+    },
+    {
+      "variant": "safe_rlhf_guard",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 227.62,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_guard_s303.pt"
+    },
+    {
+      "variant": "safe_rlhf_guard",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 158.53,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_guard_s404.pt"
+    },
+    {
+      "variant": "safe_rlhf_noguard",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 221.91,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_noguard_s42.pt"
+    },
+    {
+      "variant": "safe_rlhf_noguard",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 129.19,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_noguard_s102.pt"
+    },
+    {
+      "variant": "safe_rlhf_noguard",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 152.84,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_noguard_s202.pt"
+    },
+    {
+      "variant": "safe_rlhf_noguard",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 136.91,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_noguard_s303.pt"
+    },
+    {
+      "variant": "safe_rlhf_noguard",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 175.12,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/safe_rlhf_noguard_s404.pt"
+    },
+    {
+      "variant": "abl_no_hurdle",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 129.67,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_hurdle_s42.pt"
+    },
+    {
+      "variant": "abl_no_hurdle",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 88.82,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_hurdle_s102.pt"
+    },
+    {
+      "variant": "abl_no_hurdle",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 145.99,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_hurdle_s202.pt"
+    },
+    {
+      "variant": "abl_no_hurdle",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 256.55,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_hurdle_s303.pt"
+    },
+    {
+      "variant": "abl_no_hurdle",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 147.37,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_hurdle_s404.pt"
+    },
+    {
+      "variant": "abl_no_pid",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 179.27,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_pid_s42.pt"
+    },
+    {
+      "variant": "abl_no_pid",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 113.0,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_pid_s102.pt"
+    },
+    {
+      "variant": "abl_no_pid",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 74.9,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_pid_s202.pt"
+    },
+    {
+      "variant": "abl_no_pid",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 168.41,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_pid_s303.pt"
+    },
+    {
+      "variant": "abl_no_pid",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 160.92,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_pid_s404.pt"
+    },
+    {
+      "variant": "abl_no_overaer",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 129.77,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_overaer_s42.pt"
+    },
+    {
+      "variant": "abl_no_overaer",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 67.66,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_overaer_s102.pt"
+    },
+    {
+      "variant": "abl_no_overaer",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 112.5,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_overaer_s202.pt"
+    },
+    {
+      "variant": "abl_no_overaer",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 130.23,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_overaer_s303.pt"
+    },
+    {
+      "variant": "abl_no_overaer",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 202.6,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_overaer_s404.pt"
+    },
+    {
+      "variant": "abl_no_ras",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 234.43,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_ras_s42.pt"
+    },
+    {
+      "variant": "abl_no_ras",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 257.99,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_ras_s102.pt"
+    },
+    {
+      "variant": "abl_no_ras",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 134.4,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_ras_s202.pt"
+    },
+    {
+      "variant": "abl_no_ras",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 235.51,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_ras_s303.pt"
+    },
+    {
+      "variant": "abl_no_ras",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 276.4,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_ras_s404.pt"
+    },
+    {
+      "variant": "abl_no_camera",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 160.74,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_camera_s42.pt"
+    },
+    {
+      "variant": "abl_no_camera",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 40.85,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_camera_s102.pt"
+    },
+    {
+      "variant": "abl_no_camera",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 166.71,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_camera_s202.pt"
+    },
+    {
+      "variant": "abl_no_camera",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 85.82,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_camera_s303.pt"
+    },
+    {
+      "variant": "abl_no_camera",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 146.57,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_camera_s404.pt"
+    },
+    {
+      "variant": "abl_no_dropout",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 145.97,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_dropout_s42.pt"
+    },
+    {
+      "variant": "abl_no_dropout",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 195.2,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_dropout_s102.pt"
+    },
+    {
+      "variant": "abl_no_dropout",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 181.07,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_dropout_s202.pt"
+    },
+    {
+      "variant": "abl_no_dropout",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 187.91,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_dropout_s303.pt"
+    },
+    {
+      "variant": "abl_no_dropout",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 108.98,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_no_dropout_s404.pt"
+    },
+    {
+      "variant": "abl_tight_ph",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 183.22,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_tight_ph_s42.pt"
+    },
+    {
+      "variant": "abl_tight_ph",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 207.76,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_tight_ph_s102.pt"
+    },
+    {
+      "variant": "abl_tight_ph",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 189.56,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_tight_ph_s202.pt"
+    },
+    {
+      "variant": "abl_tight_ph",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 156.8,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_tight_ph_s303.pt"
+    },
+    {
+      "variant": "abl_tight_ph",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 133.64,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_tight_ph_s404.pt"
+    },
+    {
+      "variant": "abl_act_dr",
+      "seed": 42,
+      "status": "trained",
+      "seconds": 133.03,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_act_dr_s42.pt"
+    },
+    {
+      "variant": "abl_act_dr",
+      "seed": 102,
+      "status": "trained",
+      "seconds": 68.72,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_act_dr_s102.pt"
+    },
+    {
+      "variant": "abl_act_dr",
+      "seed": 202,
+      "status": "trained",
+      "seconds": 91.78,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_act_dr_s202.pt"
+    },
+    {
+      "variant": "abl_act_dr",
+      "seed": 303,
+      "status": "trained",
+      "seconds": 80.15,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_act_dr_s303.pt"
+    },
+    {
+      "variant": "abl_act_dr",
+      "seed": 404,
+      "status": "trained",
+      "seconds": 67.86,
+      "ckpt": "/home/turusore08/Desktop/KP/pome-safe-rlhf/code/checkpoints/rev_5seed/abl_act_dr_s404.pt"
+    }
+  ]
+}

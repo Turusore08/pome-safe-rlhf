@@ -1,0 +1,50 @@
+{
+  "Christiano2017": {
+    "arxiv": "1706.03741",
+    "title": "Deep reinforcement learning from human preferences",
+    "sim": 1.0
+  },
+  "Haarnoja2018": {
+    "arxiv": "1801.01290",
+    "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+    "sim": 1.0
+  },
+  "Stooke2020": {
+    "arxiv": "2007.03964",
+    "title": "Responsive Safety in Reinforcement Learning by PID Lagrangian Methods",
+    "sim": 1.0
+  },
+  "Chua2018": {
+    "arxiv": "1805.12114",
+    "title": "Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models",
+    "sim": 1.0
+  },
+  "Kumar2020": {
+    "arxiv": "2006.04779",
+    "title": "Conservative Q-Learning for Offline Reinforcement Learning",
+    "sim": 1.0
+  },
+  "Kostrikov2022": {
+    "arxiv": "2110.06169",
+    "title": "Offline Reinforcement Learning with Implicit Q-Learning",
+    "sim": 1.0
+  },
+  "Fujimoto2018": {
+    "arxiv": "1802.09477",
+    "title": "Addressing Function Approximation Error in Actor-Critic Methods",
+    "sim": 1.0
+  },
+  "Schulman2017": {
+    "arxiv": "1707.06347",
+    "title": "Proximal Policy Optimization Algorithms",
+    "sim": 1.0
+  },
+  "Nakamoto2023": {
+    "arxiv": "2303.05479",
+    "title": "Cal-QL: Calibrated Offline RL Pre-Training for Efficient Online Fine-Tuning",
+    "sim": 1.0
+  },
+  "Ray2019": {
+    "arxiv": null
+  }
+}

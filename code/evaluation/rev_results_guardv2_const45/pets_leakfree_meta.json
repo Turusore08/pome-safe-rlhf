@@ -1,0 +1,19 @@
+{
+  "source": "calibrated_digital_twin_transitions",
+  "n_train": 812,
+  "n_val": 143,
+  "torch_trained": true,
+  "val_r2_water_quality": 0.9024,
+  "val_mean_epistemic_std": 1.0807,
+  "per_var_r2": {
+    "cod": 0.9999,
+    "bod": 0.9995,
+    "toc": 0.9998,
+    "tss": 0.9999,
+    "ph": 0.4727,
+    "do": 0.684,
+    "tds": 0.9997,
+    "nh3": 0.9998,
+    "water_temp": 0.9666
+  }
+}

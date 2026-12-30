@@ -1,0 +1,55 @@
+{
+  "variant": "safe_rlhf_guard",
+  "seeds": [
+    42,
+    202
+  ],
+  "n_batches": 30,
+  "kl_beta": "default",
+  "per_seed": {
+    "42": {
+      "compliance_pct": 10.0,
+      "comp_day": 15.483333333333333,
+      "cod_rem_pct": 74.95129333651144,
+      "cost_idr": 6640.991585541403,
+      "kwh": 4.101377714763585,
+      "hvr_pct": 45.08033459595959,
+      "epvr_pct": 90.0,
+      "cps": 47.72929194618119,
+      "h_ph_high_pct": 56.180765357502516,
+      "h_ph_low_pct": 0.0,
+      "ep_ph_high_pct": 63.33333333333333,
+      "ep_ph_low_pct": 0.0,
+      "dark_share_high_pct": 100.0,
+      "ph_min": 6.4227058095634435,
+      "ph_max": 9.432529613375664,
+      "final_ph": 9.033625748753547,
+      "guard_rate_pct": 68.80664652567975,
+      "latency_ms": 5.7240697809370715
+    },
+    "202": {
+      "compliance_pct": 90.0,
+      "comp_day": 11.666666666666666,
+      "cod_rem_pct": 88.79650076012052,
+      "cost_idr": 6092.862653189692,
+      "kwh": 3.946512533652742,
+      "hvr_pct": 3.1769066324553976,
+      "epvr_pct": 43.333333333333336,
+      "cps": 82.45213917662154,
+      "h_ph_high_pct": 1.0802469135802468,
+      "h_ph_low_pct": 0.0,
+      "ep_ph_high_pct": 33.33333333333333,
+      "ep_ph_low_pct": 0.0,
+      "dark_share_high_pct": 50.0,
+      "ph_min": 6.4227058095634435,
+      "ph_max": 9.235400393605232,
+      "final_ph": 8.426043438911439,
+      "guard_rate_pct": 52.00617283950617,
+      "latency_ms": 4.7834059774054545
+    }
+  },
+  "mean_compliance_pct": 50.0,
+  "mean_kwh": 4.023945124208163,
+  "passed": true,
+  "elapsed_s": 106.4
+}
