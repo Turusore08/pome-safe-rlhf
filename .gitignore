@@ -30,3 +30,8 @@ code/checkpoints/rev_5seed_collapsed_kb0.8/
 code/checkpoints/rev_5seed_guardv1/
 code/checkpoints/rev_5seed_guardv2_const45/
 code/checkpoints/paketA_gate/
+
+# --- internal: umpan balik pembimbing + catatan perencanaan, tidak dipublikasikan ---
+review_comments_extracted.txt
+GOAL.md
+rencana_revisi.md
