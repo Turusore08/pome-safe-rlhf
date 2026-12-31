@@ -182,8 +182,8 @@ def make_fig2(master: dict):
     tr = ol[bkey]
     days = np.array(tr["days"])
 
-    fig = plt.figure(figsize=(6.8, 4.6))
-    gs = fig.add_gridspec(3, 2, width_ratios=[1.45, 1.0], hspace=0.42, wspace=0.36)
+    fig = plt.figure(figsize=(6.8, 3.92))
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.45, 1.0], hspace=0.62, wspace=0.42)
 
     # Left column: Direct simulated vs laboratory trajectories on held-out K16
     ax_cod = fig.add_subplot(gs[0, 0])
@@ -193,7 +193,7 @@ def make_fig2(master: dict):
     ax_cod.plot(days, tr["real_cod"], color=C_BLUE, lw=1.6, label=f"Lab {bkey}")
     ax_cod.plot(days, tr["sim_cod"], color=C_ORANGE, lw=1.5, ls="--", label="Calibrated ODE")
     ax_cod.set_ylabel("COD (mg/L)")
-    ax_cod.set_title(f"(a) Held-out batch {bkey}: simulated vs. lab trajectories", fontweight="bold")
+    ax_cod.set_title(f"(a) Held-out {bkey}: simulated vs. lab", fontweight="bold")
     ax_cod.legend(frameon=False, loc="upper right")
     ax_cod.grid(True)
 
@@ -222,8 +222,8 @@ def make_fig2(master: dict):
     ax_lo.set_yticklabels(lo_labels)
     ax_lo.invert_yaxis()
     ax_lo.set_xlim(0, 0.22)
-    ax_lo.set_xlabel("Error / distance (lower is better)")
-    ax_lo.set_title("(b) Distribution & temporal error", fontweight="bold")
+    
+    ax_lo.set_title("(b) Error / distance (lower better)", fontweight="bold")
     ax_lo.grid(True, axis="x")
     for b, v in zip(bars_lo, lo_vals):
         ax_lo.text(v + 0.005, b.get_y() + b.get_height() / 2, f"{v:.3f}", va="center", fontsize=8.0)
@@ -252,7 +252,7 @@ def make_fig3(master: dict):
     lb = [m for m in master["leaderboard_100"] if not m["model"].startswith("Ablation:")]
     front = master["e4_true_pareto_front"]
 
-    fig, ax = plt.subplots(figsize=(6.8, 4.1))
+    fig, ax = plt.subplots(figsize=(6.8, 3.7))
 
     # Plot true mathematical Pareto front line
     fx = [p["cost_idr"] for p in front]
@@ -265,7 +265,7 @@ def make_fig3(master: dict):
         "Gain-Scheduled PI-FF": "PI-FF",
         "Rule-Based PI": "Rule-Based PI",
         "Safe RLHF + Alkalinity Guard (train & eval)": "Safe RLHF + Guard",
-        "Safe RLHF + Alkalinity Guard (eval-only)": "Safe RLHF (eval guard)",
+        "Safe RLHF + Alkalinity Guard (eval-only)": "RLHF (eval guard)",
         "Safe RLHF (no alkalinity guard)": "Safe RLHF (no guard)",
         "Lagrangian-SAC (M=1, SFT)": "Lag-SAC (M=1)",
         "DPPO (offline preference)": "DPPO",
@@ -319,13 +319,13 @@ def make_fig3(master: dict):
         elif "train & eval" in name:
             dx_pts, dy_pts, ha = 7, -10, "left"
         elif "eval-only" in name:
-            dx_pts, dy_pts, ha = -7, 6, "right"
+            dx_pts, dy_pts, ha = -6, 14, "right"
         elif "no alkalinity" in name:
             dx_pts, dy_pts, ha = 7, -4, "left"
         elif "Lag-SAC" in name:
             dx_pts, dy_pts, ha = 6, -4, "left"
         elif "perfect" in name:
-            dx_pts, dy_pts, ha = -6, 6, "right"
+            dx_pts, dy_pts, ha = -6, -12, "right"
         elif "mismatch" in name:
             dx_pts, dy_pts, ha = 6, 5, "left"
         elif y <= 5.0:
@@ -371,7 +371,9 @@ def make_fig3(master: dict):
         plt.Line2D([], [], marker="s", color="w", markerfacecolor=C_PURPLE, markersize=6, label="Mechanistic NMPC"),
         plt.Line2D([], [], marker="o", color="w", markerfacecolor=C_GRAY, markersize=6, label="Other RL / HCR baselines"),
     ]
-    ax.legend(handles=handles, loc="upper right", frameon=True, facecolor="white", framealpha=0.92, ncol=2)
+    ax.legend(handles=handles, loc="upper left", frameon=True, facecolor="white",
+              framealpha=0.95, ncol=1, fontsize=7.5, handlelength=1.5,
+              borderaxespad=0.3, labelspacing=0.35)
 
     _save(fig, "fig3_uniform_benchmark")
 
@@ -387,13 +389,13 @@ def make_fig4(master: dict, fdata: dict):
     piff_rows = fdata["pi_ff_100"]
 
     groups = [
-        ("Safe RLHF\n+ Guard", g_all, C_TEAL),
-        ("Safe RLHF\n(no guard)", ng_all, C_BLUE),
+        ("RLHF\n+ guard", g_all, C_TEAL),
+        ("RLHF\nno guard", ng_all, C_BLUE),
         ("PI-FF", piff_rows, C_PURPLE),
-        ("Rule-Based\nPI", pi_rows, C_ORANGE),
+        ("PI", pi_rows, C_ORANGE),
     ]
 
-    fig = plt.figure(figsize=(6.8, 5.2))
+    fig = plt.figure(figsize=(6.8, 4.35))
     gs = fig.add_gridspec(2, 2, hspace=0.45, wspace=0.32)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
@@ -477,7 +479,7 @@ def make_fig5(fdata: dict):
     dp = np.array([r["day"] for r in lp])
     dpf = np.array([r["day"] for r in lpf])
 
-    fig, axes = plt.subplots(3, 1, figsize=(6.6, 5.8), sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(6.6, 4.8), sharex=True)
     plt.subplots_adjust(hspace=0.28)
 
     # (a) COD trajectory
@@ -543,7 +545,7 @@ def make_fig6(master: dict):
     sens_pi = master["stats_vs_pi"]["sensitivity"]
     stress = master["stress_tests"]
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 6.2), gridspec_kw={"height_ratios": [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(5.95, 4.7), gridspec_kw={"height_ratios": [1.05, 1.0]})
     plt.subplots_adjust(hspace=0.45)
 
     # Panel (a): 8-scenario paired cost difference (Safe RLHF + Guard minus PI, 95% CI)
@@ -574,17 +576,17 @@ def make_fig6(master: dict):
     reg_keys = [
         ("Nominal\n(100 b.)", prop_nom["compliance_pct_mean"], prop_nom["compliance_pct_sd"],
          lb_map["Gain-Scheduled PI-FF"]["compliance_pct"], lb_map["Rule-Based PI"]["compliance_pct"]),
-        ("Cam. Blackout\n(100 b.)",
+        ("Blackout\n(100 b.)",
          stress["Camera blackout (100%, 100 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_mean"],
          stress["Camera blackout (100%, 100 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_sd"],
          stress["Camera blackout (100%, 100 batches)"]["Gain-Scheduled PI-FF"]["compliance_pct"],
          stress["Camera blackout (100%, 100 batches)"]["Rule-Based PI"]["compliance_pct"]),
-        ("Day-3 Shock\n(30 b.)",
+        ("Day-3\n(30 b.)",
          stress["Day-3 influent shock (30 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_mean"],
          stress["Day-3 influent shock (30 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_sd"],
          stress["Day-3 influent shock (30 batches)"]["Gain-Scheduled PI-FF"]["compliance_pct"],
          stress["Day-3 influent shock (30 batches)"]["Rule-Based PI"]["compliance_pct"]),
-        ("PETS Model\n(30 b.)",
+        ("PETS\n(30 b.)",
          stress["PETS world model transfer (30 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_mean"],
          stress["PETS world model transfer (30 batches)"]["Safe RLHF + Guard (5-seed)"]["compliance_pct_sd"],
          stress["PETS world model transfer (30 batches)"]["Gain-Scheduled PI-FF"]["compliance_pct"],
@@ -614,10 +616,11 @@ def make_fig6(master: dict):
     ax2.bar(x + w, [r[4] for r in reg_keys], width=w, color=C_ORANGE, label="Rule-Based PI")
     ax2.set_xticks(x)
     ax2.set_xticklabels([r[0] for r in reg_keys])
-    ax2.set_ylim(0, 118)
+    ax2.set_ylim(0, 136)
     ax2.set_ylabel("Full PerMenLHK compliance (%)")
     ax2.set_title("(b) Five-seed stress-test compliance against PI-FF and PI", fontweight="bold")
-    ax2.legend(frameon=False, ncol=3, loc="upper right")
+    ax2.legend(frameon=False, ncol=2, loc="upper center", fontsize=7.5,
+               handlelength=1.4, columnspacing=1.2, borderaxespad=0.2)
     ax2.grid(True, axis="y")
 
     _save(fig, "fig6_robustness_and_sensitivity")

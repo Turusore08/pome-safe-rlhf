@@ -112,6 +112,10 @@ where $M_{N} = 14.007$ g/mol is the molar mass of nitrogen, $\gamma_{\mathrm{VFA
   [\mathrm{H}^{+}] + [\mathrm{NH}_{4}^{+}] + z_{\mathrm{net}} = [\mathrm{OH}^{-}] + [\mathrm{HCO}_{3}^{-}] + 2[\mathrm{CO}_{3}^{2-}].
 \end{equation}
 
+\subsection{Stoichiometric Derivation of the Alkalinity Balance}
+
+Both terms of the net-alkalinity update carry units of eq/L. Nitrification of 1 mol N releases 2 mol H$^{+}$ but consumes 1 mol of alkalinity per mol N oxidized, so dividing the nitrified nitrogen by $1000\,M_{\mathrm{N}}$ converts mg N/L into eq/L. The coefficient $0.0018$ eq per g COD is the stoichiometric alkalinity released when readily biodegradable organic acids, represented as acetate, are oxidized: 1 g of acetate COD corresponds to $1/60.05$ mol of acetate per 1.07 g COD per g acetate, giving $1.8 \times 10^{-3}$ eq of conjugate base consumed per g COD, with the factor $1000$ converting mg/L to g/L.
+
 \section{Simulator Parameters and Initial-Batch Sampling Ranges}
 
 Table~\ref{tab:s_params} lists all kinetic, stoichiometric, and operational parameters used in the simulator, and Table~\ref{tab:s_init} reports the sampling distributions of the 100 unseen test batches and the separate 30-batch validation set.
@@ -175,5 +179,155 @@ Whereas the main text examines a representative successful batch (Batch \#7), Fi
   \caption{Failed-batch diagnostic comparison illustrating late-stage nitrification acidification under Safe RLHF without the alkalinity guard versus full corridor maintenance under Safe RLHF with the alkalinity guard and Gain-Scheduled PI-FF.}
   \label{fig:s1}
 \end{figure}
+
+
+\section{Laboratory Cultivation Runs}
+
+Table~\ref{tab:batches} lists every cultivation run used in this study, with its duration, influent strength, and the role it plays in calibration, offline pre-training, or held-out testing.
+
+\begin{table}[htbp]
+\centering
+\caption{Laboratory cultivation runs used in this study. Transitions are hourly records. Runs K12, K14, and K16 are held out from simulator calibration and from every offline pre-training stage, and are used only for the held-out laboratory audit in Section~3.}
+\label{tab:batches}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Run} & \textbf{Transitions} & \textbf{Duration (d)} & \textbf{Initial COD (mg/L)} & \textbf{Role} \\
+\midrule
+K1 & 377 & 15.7 & 549 & pre-training \\
+K2 & 594 & 24.8 & 743 & pre-training \\
+K3 & 89 & 3.7 & 4,264 & excluded (truncated log) \\
+K4 & 520 & 21.7 & 716 & pre-training \\
+K5 & 329 & 13.7 & 2,271 & pre-training \\
+K6 & 329 & 13.7 & 458 & pre-training \\
+K7 & 378 & 15.8 & 970 & pre-training \\
+K8 & 334 & 13.9 & 421 & pre-training \\
+K9 & 357 & 14.9 & 3,715 & pre-training \\
+K10 & 353 & 14.7 & 1,288 & pre-training \\
+K11 & 351 & 14.6 & 492 & pre-training \\
+K12 & 570 & 23.8 & 4,180 & held-out test \\
+K13 & 360 & 15.0 & 1,077 & pre-training \\
+K14 & 334 & 13.9 & 953 & held-out test \\
+K15 & 45 & 1.9 & 2,522 & excluded (truncated log) \\
+K16 & 360 & 15.0 & 4,651 & held-out test \\
+\midrule
+\multicolumn{2}{@{}l}{Pre-training subtotal} & \multicolumn{3}{l}{11 runs, 4,282 transitions} \\
+\multicolumn{2}{@{}l}{Held-out test subtotal} & \multicolumn{3}{l}{3 runs, 1,264 transitions} \\
+\multicolumn{2}{@{}l}{Excluded} & \multicolumn{3}{l}{2 runs, 134 transitions} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Controller Hyperparameters and Classical Baseline Rules}
+
+Table~\ref{tab:hyper} gives the complete hyperparameter settings of the proposed controller. Table~\ref{tab:pi} states the rules of the two classical process-control baselines, which require no training.
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameters of the proposed controller. The KL anchor weight was selected empirically using a 30-batch validation set drawn independently of the 100 canonical test batches. Entries marked --- were carried over unchanged from the pre-revision configuration.}
+\label{tab:hyper}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+% TODO(author): review comment #19 asks how each hyperparameter was chosen. Only the KL anchor
+% weight was selected during this revision, on the validation set. The provenance of the values
+% marked --- is not recorded in the repository and must be supplied by the authors. If any of
+% them was chosen by looking at the 100 test batches, that must be stated.
+\begin{tabular}{@{}p{4.2cm}p{3.4cm}p{7.2cm}@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} & \textbf{How the value was chosen} \\
+\midrule
+Discount factor $\gamma$ & 0.99 & --- \\
+KL anchor weight $\beta$ & 0.30 & Selected on the 30-batch validation set over $\{0.10, 0.20, 0.30, 0.50, 0.80\}$ \\
+Adaptive KL target & 0.08 & --- \\
+Safety budget $d_{0}$ & 0.15 & --- \\
+Dual initial value $\lambda_{0}$ & 1.5 & --- \\
+Dual step size $\eta$ & 0.06 & --- \\
+PID gains $(K_{p}, K_{d})$ & (0.8, 0.3) & --- \\
+Failure critic ensemble $M$ & 4 & --- \\
+RAS candidates $N$ & 16 & --- \\
+Risk gate $\tau$ & 0.50 & --- \\
+Cal-QL weight $\alpha$ & 1.0 & --- \\
+Hurdle gate threshold & 0.50 & --- \\
+SFT epochs & 15 & --- \\
+Online budget & 30 episodes (4,800 steps) & Set by the wet-lab sample constraint \\
+Decision horizon & 6 h & Set by the plant sampling protocol \\
+Visual dropout $p_{\mathrm{drop}}$ & 0.25 & --- \\
+Training seeds & 42, 102, 202, 303, 404 & Five independent seeds, all reported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rules of the two classical process-control baselines. Neither requires training.}
+\label{tab:pi}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.6cm}p{5.9cm}@{}}
+\toprule
+\textbf{Element} & \textbf{Rule-Based PI} & \textbf{Gain-Scheduled Feedforward PI (PI-FF)} \\
+\midrule
+DO setpoint & 6.2 mg/L, $K_{p} = 0.9$, $K_{i} = 0.12$ & Three-stage: 6.0 mg/L for $\mathrm{COD} > 900$; 4.5 mg/L for $350 < \mathrm{COD} \le 900$; 3.8 mg/L for $\mathrm{COD} \le 350$ mg/L \\
+Integral anti-windup & Clamped to $[-10, 15]$ & Same as Rule-Based PI \\
+Aeration bound & Floor 4.5 h/6 h when $\mathrm{COD} > 350$ mg/L & Same floor, plus a cap once $\mathrm{pH} \ge 8.80$ to curb CO$_{2}$ stripping \\
+Illumination & 1,800 lux, stepped to 600 lux at $\mathrm{pH} \ge 8.1$ and 0 lux at $\mathrm{pH} \ge 8.65$ or $\mathrm{COD} \le 600$ mg/L & Ramped linearly to zero at $\mathrm{pH} \ge 8.55$ \\
+Buffer dosing & $\mathrm{NaHCO}_{3}$ proportional when $\mathrm{pH} < 6.8$ & Same, plus feedforward 0.6 g whenever $\mathrm{NH}_{3} > 45$ mg/L and $\mathrm{pH} < 7.35$ \\
+Inoculum & 25 mL at Step 0 when biomass $< 0.28$ g/L & Same as Rule-Based PI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Stress-Test Robustness}
+
+Table~\ref{tab:stress} reports the full stress-test results summarized in Section~3.6 of the main text.
+
+\begin{table}[htbp]
+\centering
+\caption{Stress-test robustness under sensory, structural, and mechanical perturbation, with both classical references evaluated under the identical perturbation. Values for the proposed controller and its ablations are the mean (standard deviation) across the same five seeds. Nominal performance for comparison is 79.0\% compliance at CPS 71.18.}
+\label{tab:stress}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Controller} & \textbf{Comp. (\%)} & \textbf{COD (\%)} & \textbf{Cost (IDR)} & \textbf{hVR (\%)} & \textbf{CPS} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Camera blackout, 100\% (100 batches)}} \\
+Safe RLHF + guard (5 seeds) & 78.6 (10.6) & 77.02 & 6,431 & 9.16 & 70.77 \\
+\quad without visual dropout & 86.2 (8.8) & 84.04 & 7,331 & 6.18 & 76.86 \\
+\quad sensor-only (no camera) & 79.2 (8.5) & 77.78 & 7,321 & 9.10 & 70.39 \\
+Gain-Scheduled PI-FF & 92.0 & 89.79 & 5,042 & 4.25 & 85.65 \\
+Rule-Based PI & 94.0 & 90.83 & 7,803 & 2.54 & 82.89 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Day-3 influent shock (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 84.7 (11.4) & 82.64 & 7,755 & 4.31 & 75.27 \\
+Gain-Scheduled PI-FF & 100.0 & 95.37 & 7,263 & 0.11 & 88.95 \\
+Rule-Based PI & 100.0 & 95.60 & 9,804 & 0.00 & 85.99 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{PETS world-model transfer (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 91.3 (5.1) & 94.78 & 8,826 & 5.67 & 83.08 \\
+Gain-Scheduled PI-FF & 93.3 & 94.70 & 6,421 & 0.00 & 89.85 \\
+Rule-Based PI & 76.7 & 94.64 & 10,114 & 0.00 & 85.21 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $+20\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 84.7 (10.2) & 83.16 & 6,610 & 4.29 & 76.93 \\
+\quad actuator randomization & 88.0 (8.7) & 85.72 & 7,882 & 5.40 & 76.08 \\
+Gain-Scheduled PI-FF & 100.0 & 96.02 & 5,330 & 0.12 & 91.62 \\
+Rule-Based PI & 100.0 & 96.27 & 8,068 & 1.10 & 87.27 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $-20\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 47.3 (22.3) & 48.59 & 4,078 & 23.11 & 44.55 \\
+\quad actuator randomization & 54.0 (21.4) & 55.55 & 5,208 & 19.82 & 49.80 \\
+Gain-Scheduled PI-FF & 83.3 & 81.29 & 4,692 & 3.33 & 77.75 \\
+Rule-Based PI & 86.7 & 84.32 & 7,555 & 3.31 & 76.62 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $-45\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 11.3 (16.6) & 15.56 & 1,227 & 43.22 & 14.15 \\
+\quad actuator randomization & 16.0 (11.6) & 20.00 & 1,763 & 39.90 & 18.04 \\
+Gain-Scheduled PI-FF & 36.7 & 39.13 & 2,399 & 27.78 & 37.18 \\
+Rule-Based PI & 26.7 & 31.45 & 2,937 & 29.49 & 28.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}

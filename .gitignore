@@ -8,7 +8,7 @@ Arya_review_Irfan.pdf
 __pycache__/
 *.pyc
 *.pyo
-
+paper/
 # --- virtual environments ---
 .venv/
 code/.venv/
