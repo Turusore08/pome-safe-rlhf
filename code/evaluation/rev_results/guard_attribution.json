@@ -1,0 +1,86 @@
+{
+  "description": "E1 guard-attribution control on the 100 canonical test batches.",
+  "guard_alone_zero_policy": {
+    "compliance_pct": 71.0,
+    "kwh": 3.03,
+    "cost_idr": 4392,
+    "hvr_pct": 11.55,
+    "cod_rem_pct": 70.28,
+    "cps": 66.44
+  },
+  "guard_plus_random_policy": {
+    "compliance_pct_mean": 89.0,
+    "compliance_pct_sd": 1.6,
+    "cost_idr_mean": 53552,
+    "cps_mean": 49.45,
+    "per_seed": {
+      "0": {
+        "compliance_pct": 89.0,
+        "cost_idr": 53490,
+        "cps": 48.76
+      },
+      "1": {
+        "compliance_pct": 87.0,
+        "cost_idr": 50792,
+        "cps": 51.4
+      },
+      "2": {
+        "compliance_pct": 91.0,
+        "cost_idr": 56375,
+        "cps": 48.2
+      }
+    }
+  },
+  "zero_policy_no_guard": {
+    "compliance_pct": 0.0,
+    "kwh": 0.0,
+    "cost_idr": 0,
+    "hvr_pct": 100.0,
+    "cod_rem_pct": 2.42,
+    "cps": 2.17
+  },
+  "trained_policy_plus_guard": {
+    "compliance_pct_mean": 79.0,
+    "compliance_pct_sd": 11.1,
+    "per_seed": {
+      "42": {
+        "compliance_pct": 93.0,
+        "guard_rate_pct": 46.1,
+        "cost_idr": 7279,
+        "cps": 82.87
+      },
+      "102": {
+        "compliance_pct": 72.0,
+        "guard_rate_pct": 60.0,
+        "cost_idr": 5636,
+        "cps": 65.6
+      },
+      "202": {
+        "compliance_pct": 70.0,
+        "guard_rate_pct": 100.0,
+        "cost_idr": 5013,
+        "cps": 64.78
+      },
+      "303": {
+        "compliance_pct": 89.0,
+        "guard_rate_pct": 35.2,
+        "cost_idr": 8543,
+        "cps": 77.69
+      },
+      "404": {
+        "compliance_pct": 71.0,
+        "guard_rate_pct": 79.3,
+        "cost_idr": 5454,
+        "cps": 64.98
+      }
+    }
+  },
+  "learned_policy_contribution_pp": 8.0,
+  "guard_rate_vs_compliance": {
+    "spearman_rho": -0.9,
+    "spearman_p": 0.0374,
+    "pearson_r": -0.833,
+    "pearson_p": 0.0801,
+    "n_seeds": 5
+  }
+}

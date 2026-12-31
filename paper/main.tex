@@ -1,0 +1,466 @@
+% ==============================================================================
+% Cleaner Engineering and Technology (Elsevier) Manuscript
+% Formatted to match the exact visual and structural layout of Mirda et al. (2026)
+% (Rev2_FINAL_Paper_HCR_CET.pdf).
+% For direct Editorial Manager / Overleaf submission with official elsarticle.cls,
+% switch \documentclass[10pt,a4paper]{article} to:
+% \documentclass[preprint,12pt,authoryear]{elsarticle}
+% ==============================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=2.0cm,bottom=2.0cm,left=2.0cm,right=2.0cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[none]{hyphenat}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{natbib}
+\setcitestyle{authoryear,round}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[colorlinks=true,citecolor=black,linkcolor=black,urlcolor=blue]{hyperref}
+\urlstyle{same}
+
+\setstretch{1.05}
+\setlength{\parindent}{2.0em}
+\setlength{\parskip}{0.25em}
+\emergencystretch=3em
+\sloppy
+
+% Trailing period after section & subsection numbers (matching HCR CET paper)
+\titlelabel{\thetitle.\quad}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
+
+% Table and Figure captions matching HCR CET paper (Table X. flush-left; Fig. X. period)
+\renewcommand{\figurename}{Fig.}
+\captionsetup{labelsep=period,font=small,labelfont=bf}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false,skip=4pt}
+\captionsetup[figure]{justification=justified,singlelinecheck=true,skip=6pt}
+
+% Header & Footer matching HCR CET paper: right-aligned italic journal name, centered bottom page number
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\footnotesize\textit{Cleaner Engineering and Technology}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+\begin{center}
+ {\Large\bfseries Safe Offline-to-Online Reinforcement Learning from Preference Feedback for Energy-Efficient and Compliant Microalgae-Based POME Bioremediation\par}
+ \vspace{0.9em}
+ {\normalsize
+ Arya Pratama Rhama Putra$^{1}$, Irfan Mirda$^{1}$, Riyanarto Sarno$^{1,*}$\par}
+ \vspace{0.45em}
+ {\small\itshape
+ $^{1}$Department of Informatics, Institut Teknologi Sepuluh Nopember, Kampus ITS Sukolilo, Surabaya 60111, Indonesia\par}
+ \vspace{0.35em}
+ {\small
+ $^{*}$Corresponding author. E-mail address: \href{mailto:riyanarto@its.ac.id}{riyanarto@its.ac.id}\par}
+\end{center}
+
+\vspace{0.3em}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.6em}
+
+\noindent{\large\bfseries Abstract}
+\vspace{0.35em}
+
+Microalgae-based bioremediation of palm oil mill effluent (POME) using \textit{Chlorella vulgaris} requires coordinated dosing of aeration, illumination, alkali buffer, inoculum, and carbon supplements to meet discharge limits while restraining energy use. Single-step supervised models such as Hurdle Chained Regression cannot optimize cumulative energy cost or prevent multi-day pH excursions across heterogeneous influent loads. This study develops a safe offline-to-online reinforcement learning from preference feedback (Safe RLHF) controller combining a two-part hurdle policy, calibrated offline Q-learning, KL-regularized soft actor-critic updates, a PID-Lagrangian multiplier, an over-aeration penalty, risk-aware selection, and a feedforward alkalinity guard. It was evaluated against 11 model-free reinforcement learning baselines, rule-based proportional-integral (PI) control, gain-scheduled feedforward PI (PI-FF), and mechanistic nonlinear model predictive control on 100 unseen POME batches under identical 384-hour hourly compliance auditing, using five seeds for every learned variant. The controller attained 79.0\% mean compliance with Indonesian PerMenLHK No.~5/2014 (SD 11.1) and a composite performance score of 71.18, cutting electricity by 20.7\% and operating cost by 18.2\% against PI (both $p < 0.0001$, Holm-corrected), with no episode below pH 6.0 across 500 episodes. Reported transparently, it did not displace classical control: PI-FF reached 92.0\% compliance at lower cost and higher composite score, leaving the proposed controller outside the cost-compliance Pareto front. A guard-attribution control shows the alkalinity guard alone already achieves 71.0\% compliance, placing the net contribution of reinforcement learning at $+8.0$ points. Ablations support risk-aware selection and the over-aeration penalty, support the hurdle policy through cost, and do not support the PID-Lagrangian multiplier or the visual modality. All results are sim-to-sim and require wet-lab validation.
+
+\vspace{0.55em}
+\noindent\textit{Keywords: Safe Reinforcement Learning, Preference Feedback, Palm Oil Mill Effluent, Chlorella vulgaris, Energy Efficiency, Nonlinear Model Predictive Control}
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+Palm oil mill effluent (POME) is a high-strength agro-industrial wastewater generated during crude palm oil extraction, characterized by high chemical oxygen demand (COD), biochemical oxygen demand (BOD), suspended solids, and ammoniacal nitrogen \citep{Ratnasari2022,Som2021}. Under Indonesian Ministry of Environment Regulation PerMenLHK No. 5/2014, palm oil mills must satisfy five effluent thresholds prior to discharge: COD $\le 350$ mg/L, BOD $\le 100$ mg/L, total suspended solids (TSS) $\le 250$ mg/L, dissolved ammonia (NH$_{3}$-N) $\le 50$ mg/L, and pH within $6.0$--$9.0$. Conventional open ponding systems demand long hydraulic retention times and emit substantial methane, motivating enclosed photobioreactors utilizing microalgae-bacteria consortia such as \textit{Chlorella vulgaris} \citep{Handayani2024,Warjoto2026}.
+
+Conventional laboratory studies of \textit{C. vulgaris} cultivated on POME already report COD removal efficiencies between 87\% and 95\% under fixed illumination and dilution schedules \citep{Cheah2018,Handayani2024,Jijingi2025,Nilakandan2026}. Consequently, percentage COD removal alone does not establish a meaningful scientific advance in process control. The practical engineering bottleneck lies in minimizing electricity and reagent expenditure, shortening the time required to achieve simultaneous five-parameter compliance, and preventing two-sided pH failures arising from photosynthetic alkalization ($\mathrm{pH} > 9.0$) and nitrification-driven acidification ($\mathrm{pH} < 6.0$) across fluctuating influent batches \citep{Cui2021,Gao2024,Kusi2024}.
+
+Recent advances in Internet of Things (IoT) sensing and machine learning have enabled real-time monitoring and automated dosing in biological wastewater systems \citep{Lahari2025,Mihaly2026,Mowbray2021}. In our precursor study on the same 2.5 L \textit{C. vulgaris} photobioreactor platform, \citet{Mirda2026HCR} introduced Hurdle Chained Regression (HCR) to address zero-inflated dosing schedules and treatment-mediated effluent prediction at a 6-hour control horizon. While HCR shortened compliance time and reduced operating cost in a single proof-of-concept laboratory run, single-step supervised imitation cannot anticipate multi-day cumulative energy consumption or correct compounding pH drift when unseen POME batches deviate from historical trajectories. Indeed, \citet{Mirda2026HCR} explicitly identified joint two-part hurdle modeling and long-horizon reinforcement learning (RL) as the primary methodological directions needed to balance compliance speed, cumulative cost, and process safety.
+
+In the broader wastewater control literature, RL has shown promising energy savings on continuous municipal activated-sludge benchmarks: \citet{Croll2023Review} identified five persistent barriers to adoption, while \citet{Croll2023EST}, \citet{HernandezDelOlmo2023}, and \citet{Chen2021MADRL} demonstrated energy, cost, and dosing gains on Benchmark Simulation Model No.~1 (BSM1) against conventional proportional-integral-derivative (PID) control; Table~\ref{tab:literature} summarizes their reported outcomes. However, municipal activated-sludge benchmarks involve continuous steady-state operation with one or two continuous actuators and do not exhibit the zero-inflated five-lever dosing structure, photosynthetic-nitrification pH coupling, or severe online sample constraints (30 batch episodes) encountered in batch POME photobioreactors.
+
+A closer methodological precedent lies in RL for batch and bioprocess control, where episodes are finite, samples are scarce, and constraint violations are expensive. \citet{Petsagkourakis2020} used policy-gradient RL with transfer learning to cut the number of real batches required, and \citet{Mowbray2022} extended that line to safe chance-constrained RL enforcing joint state constraints with a specified probability rather than in expectation; \citet{Nian2020} noted that most reported industrial applications remain simulation-based, with safe exploration and model mismatch as the principal obstacles. These studies establish batch RL under explicit constraints, but address single-phase chemical reactors and treat neither zero-inflated reagent dosing nor two-sided pH limits driven by competing biological mechanisms. Photobioreactor control has itself remained largely model-based \citep{Berenguel2004,Yoo2016,Pataro2023}, and none of this work learns a dosing policy from logged plant data, which is the gap addressed here.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning of the present study against prior wastewater control and microalgae-based POME bioremediation literature.}
+\label{tab:literature}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{2.4cm}p{2.25cm}p{2.45cm}p{2.95cm}p{4.85cm}@{}}
+\toprule
+\textbf{Study} & \textbf{System and scale} & \textbf{Control method} & \textbf{Reported outcome} & \textbf{Key distinction of this study} \\
+\midrule
+\citet{Croll2023Review} & Municipal WWTP review (BSM1) & Survey of DQN, PPO, TD3, Safe RL & Mapped five barriers to industrial RL deployment & Conceptual review; does not evaluate batch microalgae reactors or mixed continuous-hurdle control. \\
+\citet{Croll2023EST} & Continuous WWTP (BSM1) & TD3 vs. DQN, PPO, A2C & 14.3\% aeration/pumping energy savings via TD3 & Continuous activated sludge without photosynthetic pH drift, zero-inflated reagent dosing, or CMDP constraints. \\
+\citet{HernandezDelOlmo2023} & Continuous WWTP (BSM1) & RL vs. traditional PID & Lower operating cost and stable NH$_{4}$-N under load swings & 1--2 continuous actuators; omits batch early-termination economics and visual sensor dropout. \\
+\citet{Chen2021MADRL} & Full-scale WWTP (GPS-X / LCA) & Multi-agent DRL (MADDPG) & Joint DO and dosing optimization ($\sim$0.53 kWh/m$^{3}$) & Does not address two-sided pH constraints or strict 30-episode online sample limits. \\
+Conventional \textit{C. vulgaris}--POME \citep{Cheah2018,Handayani2024,Jijingi2025} & Lab photobioreactors (POME) & Fixed open-loop light and aeration & 87\%--95\% COD removal in 7--21 days without closed-loop control & Demonstrates that COD removal alone is not novel; lacks energy optimization and pH feedback safety. \\
+\citet{Mirda2026HCR} & 2.5 L POME photobioreactor & Hurdle Chained Regression (HCR) & 5-day compliance in 1 laboratory run & Single-step supervised cloning; cannot optimize long-horizon cost or reject compounding pH drift. \\
+\citet{Petsagkourakis2020} & Batch bioprocess (simulation) & Policy-gradient RL with transfer learning & Fewer real batches needed to reach optimal yield & Chemical batch reactor; no zero-inflated dosing or two-sided pH corridor. \\
+\citet{Mowbray2022} & Batch process control (simulation) & Safe chance-constrained RL & Joint state constraints held with specified probability & Constraint handling without preference feedback, visual sensing, or reagent hurdle structure. \\
+\textbf{This study} & 2.5 L POME photobioreactor (100 batches) & Safe RLHF vs. 11 RL, PI, PI-FF, NMPC & Lower electricity and cost than PI; ranked below PI-FF and NMPC & Batch reactor, five actuators, two-sided pH limit, uniform audit across learning-based, classical, and model-based control. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Based on the background and literature review, this study makes the following three contributions:
+\begin{enumerate}
+ \item We propose a safe offline-to-online reinforcement learning controller from preference feedback (Safe RLHF) that doses aeration, illumination, alkali buffer, inoculum, and carbon supplement in microalgae-based POME bioremediation.
+ \item We introduce a two-part hurdle policy with a PID-Lagrangian multiplier, an over-aeration penalty, and an alkalinity guard that handles zero-inflated dosing and holds the pH inside the discharge range.
+ \item We evaluate the controller on 100 unseen batches against Hurdle Chained Regression, 11 reinforcement learning baselines, PI control, gain-scheduled feedforward PI, and nonlinear model predictive control, with techno-economic metrics and a pH safety audit over several seeds.
+\end{enumerate}
+
+
+
+% ==============================================================================
+\section{Materials and Methods}
+% ==============================================================================
+
+This section describes the photobioreactor platform and calibrated mechanistic environment, the constrained MDP and preference reward formulation, the Safe RLHF algorithm, and the uniform benchmark controllers and evaluation protocol.
+
+\subsection{Photobioreactor Setup, Real Dataset, and Calibrated Mechanistic Environment}
+
+The target process is a 2.5 L working-volume enclosed photobioreactor (inside a 3.0 L glass vessel) cultivating \textit{Chlorella vulgaris} on undiluted POME at the Bioprocess Laboratory of the Indonesian Oil Palm Research Institute (IOPRI) \citep{Mirda2026HCR}. An embedded IoT network samples 16 water-quality and environmental variables every 5 s, covering COD, BOD, total organic carbon (TOC), TSS, turbidity, pH, dissolved oxygen (DO), total dissolved solids (TDS), dissolved ammonia, water temperature, airborne ammonia, airborne oxygen, ambient temperature, relative humidity, light intensity, and atmospheric pressure. Following \citet{Mirda2026HCR} and \citet{Decorte2024}, outliers are filtered via the 1.50 interquartile range rule, gaps are imputed via linear interpolation and chained equations, and telemetry is aggregated over 6-hour decision windows using 12 statistical descriptors per variable to produce a 192-dimensional sensor vector $h_{x}$. Overhead broth photographs are encoded via a pretrained ConvNeXt backbone into a 32-dimensional visual latent vector $h_{z}$ buffered through a zero-order hold, yielding the fused 224-dimensional state $s_{t} = [h_{x}, h_{z}]$.
+
+Five actuators are manipulated every 6 hours: two continuous levers consisting of aeration duration $a_{\mathrm{aer}} \in [0, 6]$ h per 6-hour block and LED illumination $a_{\mathrm{led}} \in [0, 5000]$ lux, and three zero-inflated hurdle levers consisting of sodium bicarbonate $a_{\mathrm{bic}} \in [0, 5]$ g, microalgal inoculum $a_{\mathrm{ino}} \in [0, 100]$ mL, and molasses $a_{\mathrm{mol}} \in [0, 20]$ mL. Historical laboratory data from 16 cultivation runs (K1--K16) yield 5,680 hourly state-action transitions. Table~S3 of the Supplementary Material lists every run with its duration, influent strength, and role. Runs K3 and K15 are excluded because their logs terminate early and their recorded COD diverges. Runs K12, K14, and K16 are reserved as held-out laboratory test batches and are used neither for simulator calibration nor for any stage of offline pre-training, so the 11 remaining runs supply the 4,282 transitions used for behavioural cloning, Cal-QL critic pre-training, and failure-critic warm-start.
+
+
+To enable safe multi-batch stress testing without risking live reactor crashes, we constructed a mechanistic ODE simulator advancing in 1-hour sub-steps over a 16-day maximum horizon (64 steps or 384 hours). Dissolved oxygen equilibrium follows \citet{Benson1984} using a semi-implicit Patankar-positive integrator with physical open-vessel supersaturation degassing capped at $1.5\,\mathrm{DO}_{\mathrm{sat}}$. Free ammonia speciation follows \citet{Emerson1975}, and microalgal growth combines Haldane-Bernard photoautotrophy under Beer-Lambert light attenuation with heterotrophic and mixotrophic COD oxidation. Critically, reactor pH is resolved at every hourly sub-step from conservative net strong-ion charge $z_{\mathrm{net}}$ and dissolved inorganic carbon ($\mathrm{DIC}$) balances:
+\begin{align}
+ z_{\mathrm{net}}^{(k+1)} &= z_{\mathrm{net}}^{(k)} - \frac{\Delta N_{\mathrm{nitrif}}}{1000\,M_{\mathrm{N}}} + \frac{0.0018\,\Delta \mathrm{COD}_{\mathrm{fast}}}{1000}, \label{eq:znet}\\
+ \mathrm{DIC}^{(k+1)} &= \frac{\mathrm{DIC}^{(k)} + \Delta t\,k_{L}a_{\mathrm{CO}_{2}}\,\mathrm{CO}_{2,\mathrm{sat}} + C_{\mathrm{resp}} - C_{\mathrm{fix}}}{1 + \Delta t\,k_{L}a_{\mathrm{CO}_{2}}\,\alpha_{0}(\mathrm{pH})}, \label{eq:dic}
+\end{align}
+\noindent where $\Delta N_{\mathrm{nitrif}}$ denotes hourly nitrified nitrogen (mg N/L), $M_{\mathrm{N}} = 14.007$ g/mol is the molar mass of nitrogen, $\Delta \mathrm{COD}_{\mathrm{fast}}$ denotes readily biodegradable organic-acid oxidation (mg/L), $k_{L}a_{\mathrm{CO}_{2}}$ is the aeration-dependent CO$_{2}$ mass-transfer coefficient, $\alpha_{0}(\mathrm{pH})$ is the un-ionized carbonic acid fraction, $C_{\mathrm{resp}}$ is heterotrophic and algal respiration, and $C_{\mathrm{fix}}$ is photosynthetic carbon fixation (zero in darkness). Both terms of Eq.~\eqref{eq:znet} carry units of eq/L; their stoichiometric derivation is given in Section~S1 of the Supplementary Material. Simulator fidelity was audited against the 14 real laboratory batches across six dimensions, reported in Section~3.1.
+
+\subsection{Constrained MDP Formulation, Hurdle Policy, and Preference Reward Modeling}
+
+We formalize sequential photobioreactor control as a constrained Markov decision process (CMDP), denoted $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, r_{\mathrm{tot}}, c, \gamma)$, with discount factor $\gamma = 0.99$. At every 6-hour step, an episode terminates early with a compliance bonus once all five PerMenLHK No. 5/2014 thresholds hold simultaneously for four consecutive steps (24 consecutive hours). The hourly constraint indicator $c_{h} \in \{0, 1\}$ flags any 1-hour sub-step where $\mathrm{pH}_{h} \notin [6.0, 9.0]$ or a biological crash occurs ($\mathrm{pH} < 4.5$, $\mathrm{pH} > 10.5$, or anoxic collapse). The safety cost therefore counts every 1-hour sub-step whose pH falls outside the regulatory corridor $[6.0, 9.0]$, evaluated across all 384 hours of the horizon. The simulator applies physical dissolved-oxygen supersaturation degassing, and actions are scaled over 24-hour blocks with a buffer warm-up period.
+
+To handle the approximately 1:15 zero-inflation of chemical and biological dosing noted by \citet{Mirda2026HCR}, the actor $\pi_{\theta}(a_{t}\mid s_{t})$ employs a joint two-part hurdle architecture. Continuous levers (aeration and LED) are sampled from squashed Gaussian heads, whereas each sparse reagent lever $j \in \{\mathrm{NaHCO}_{3}, \mathrm{inoculum}, \mathrm{molasses}\}$ combines a Bernoulli gating probability $p_{j}(s_{t})$ with a conditional continuous magnitude head $m_{j}(s_{t})$ so that $a_{t,j} = g_{j}\cdot m_{j}(s_{t})$. During training, visual features $h_{z}$ undergo random modality dropout ($p_{\mathrm{drop}} = 0.25$), zeroing or perturbing camera embeddings so that the policy cannot collapse when fouling or illumination failure disables the camera.
+
+Reward shaping follows a residual preference-based architecture \citep{Christiano2017}. An explicit engineering reward $r_{\mathrm{rig}}(s_{t}, a_{t}, s_{t+1})$ combines COD and nutrient removal progress, operational cost penalties, regulatory pH margin penalties, and an explicit over-aeration penalty activated whenever $a_{\mathrm{aer}}$ remains high while $\mathrm{DO} > 5.5$ mg/L. A 4-member Bradley-Terry residual reward ensemble $r_{\mathrm{res}}(s, a)$ is trained on pairwise trajectory segments ranked under a tiered safety-first, compliance, and Pareto efficiency rubric, yielding the composite step reward $r_{\mathrm{tot}} = r_{\mathrm{rig}} + \alpha_{\mathrm{pref}}\,r_{\mathrm{res}}$. To evaluate query efficiency and visual utility, we benchmarked sensor-only (10-dim) and multimodal (42-dim) reward models across three seeds for $N_{\mathrm{pref}} \in \{100, 250, 500, 1000, 1500\}$ pairs. Because the preference labels in this work are rubric-generated rather than expert-annotated, we additionally constructed a blind 150-pair web evaluation kit (84 safety-first, 37 efficiency-Pareto, and 29 compliance pairs) for subsequent human agreement verification via Cohen's $\kappa$.
+
+\subsection{Safe Offline-to-Online RLHF with PID-Lagrangian and Risk-Aware Selection}
+
+Fig.~\ref{fig:arch} illustrates the four-stage Safe RLHF pipeline. Training proceeds in two phases without hand-crafted pH-override heuristics at execution time (pure end-to-end control). In the offline phase, the hurdle reference policy $\pi_{\mathrm{ref}}$ is pre-trained via supervised imitation on the 5,680 historical transitions, the reward critic $Q_{r}(s, a)$ is initialized with calibrated conservative Q-learning (Cal-QL) \citep{Nakamoto2023} to prevent overestimation on out-of-distribution actions, and a 4-member failure critic ensemble $\{Q_{f}^{(m)}(s, a)\}_{m=1}^{4}$ is warm-started with discounted Bellman targets ($\gamma_{c} = 0.96$) predicting cumulative hourly violation probability.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.8\textwidth]{figures/fig1_architecture.pdf}
+ \caption{Four-stage architecture of the proposed Safe Offline-to-Online RLHF controller, linking 6-hour multimodal IoT sensing and 25\% visual modality dropout, Cal-QL offline pre-training, KL-regularized SAC updates with PID-Lagrangian risk control, and execution-time risk-aware selection on the 2.5 L POME photobioreactor.}
+ \label{fig:arch}
+\end{figure*}
+
+In the online phase, the agent interacts with randomized bioreactor batches for a strictly bounded budget of 30 episodes (at most 1,920 decision steps), using symmetric sampling from the mixed offline-online replay buffer. Policy updates follow KL-regularized soft actor-critic (SAC-KL) \citep{Haarnoja2018} anchored to $\pi_{\mathrm{ref}}$. Constraint satisfaction is regulated across episodes by a PID-Lagrangian dual multiplier $\lambda_{k} \ge 0$ \citep{Stooke2020} targeting a safety budget $d_{0} = 0.15$ to damp dual oscillations. At execution time, risk-aware selection (RAS) draws $N = 16$ candidate actions from $\pi_{\theta}(\cdot\mid s_{t})$, estimates conservative risk $\hat{R}(s_{t}, a) = \max_{m} Q_{f}^{(m)}(s_{t}, a)$, filters candidates exceeding a risk gate $\tau = 0.50$, and executes the candidate maximizing Lagrangian utility:
+\begin{equation}
+ a_{t}^{*} = \arg\max_{a \in \mathcal{C}_{t}} \left[ Q_{r}(s_{t}, a) - \lambda\,\max_{m \in \{1,\dots,4\}} Q_{f}^{(m)}(s_{t}, a) \right].
+ \label{eq:ras}
+\end{equation}
+To test whether stronger boundary penalties or simultaneous actuator degradation randomization improve robustness, we also trained two ablations under the identical 30-episode budget: Safe RLHF with tight pH margin (aggressive inner pH margin penalty at $[6.7, 8.6]$) and Safe RLHF with actuator randomization (simultaneous 55\%--115\% actuator degradation randomization during training). The complete hyperparameter settings of the proposed controller, including the KL anchor weight selected on the held-out validation split, are given in Table~S4 of the Supplementary Material.
+
+
+\subsection{Benchmark Controllers and Evaluation Protocol}
+
+To eliminate cross-evaluator discrepancies, all controllers were evaluated on the exact same 100 unseen randomized initial POME batches (spanning heterogeneous initial COD, pH, DO, and biomass) using identical deterministic seeds, 1-hour sub-step violation auditing, and the composite performance score (CPS):
+\begin{equation}
+ P = 0.40\,R_{\mathrm{COD}} + 0.35\,\max(0, 100 - 3\,V_{\mathrm{hour}})\,g + 0.25\,\max\left(0, 100 - \frac{C_{\mathrm{batch}}}{200}\right)\,g,
+ \label{eq:pareto}
+\end{equation}
+\noindent where $R_{\mathrm{COD}}$ is percentage COD removal, $V_{\mathrm{hour}}$ is hourly violation rate (\%), $C_{\mathrm{batch}}$ is total action cost (IDR), and $g = \mathrm{clip}(R_{\mathrm{COD}}/50, 0, 1)$ prevents collapsed zero-cost policies from scoring artificially high.
+
+The benchmark spans three control paradigms. First, model-free learning baselines were trained under the identical 30-episode environment, spanning offline \citep{Kumar2020,Kostrikov2022}, on-policy \citep{Schulman2017}, off-policy \citep{Fujimoto2018,Haarnoja2018}, and Lagrangian-constrained \citep{Ray2019} methods alongside HCR/SFT \citep{Mirda2026HCR}, DPPO, and preference-free Safe RL; Table~\ref{tab:benchmark} names each one. The proposed controller is evaluated across five independent seeds (42, 102, 202, 303, and 404).
+
+Second, we document two classical process-control baselines requiring zero training. Table~S5 of the Supplementary Material lists their rules.
+
+% TODO(author): review comment #22 asks how the PI and PI-FF gains were tuned and on which
+% batches. That provenance is not recorded anywhere in the repository, so it must be supplied
+% by the authors. Add one sentence here stating the tuning procedure and the batches used.
+% If they were tuned on the 100 test batches, the comparison is not matched and the paper must
+% say so explicitly.
+
+
+Third, we implement a white-box receding-horizon Mechanistic NMPC ($H = 4$ steps = 24 hours) using the exact internal ODE simulator (full access to unobservable states $\mathrm{COD}_{\mathrm{fast}}$, $\mathrm{COD}_{\mathrm{slow}}$, $\mathrm{DIC}$, $z_{\mathrm{net}}$, and detritus). At each 6-hour tick, a cross-entropy method optimizer evaluates 24 candidate trajectories across two iterations (seeded with six structured dark/buffer/illumination anchors) to minimize operating cost plus PerMenLHK excess penalties subject to hard hourly pH $[6.0, 9.0]$ and DO $\ge 0.35$ mg/L barriers.
+
+All paired comparisons between Safe RLHF and PI on the 100 batches use two-sided Wilcoxon signed-rank tests for continuous metrics, exact McNemar tests for binary compliance and episode violation indicators, and 10,000-resample percentile bootstrap 95\% confidence intervals. Batch operating costs (electricity at IDR 1,444.70/kWh under Permen ESDM No.~7/2024, 25 W aeration blower, 18 W LED array, $\mathrm{NaHCO}_{3}$ at IDR 25/g, inoculum at IDR 15/mL, molasses at IDR 35/mL, plus IoT telemetry at IDR 15/step where reported separately) are converted into volume-normalized laboratory units: IDR per m$^{3}$ of POME (reactor volume $0.0025$ m$^{3}$), IDR per kg COD removed, kWh per kg COD removed, and net cost after microalgae biomass credit (IDR 35/g). Cost robustness is tested across eight sensitivity scenarios varying pump power (15 W, 25 W, 40 W), electricity tariff ($\pm 20\%$), reagent prices ($\pm 30\%$), and biomass credit. Because blower and lamp power do not scale down in proportion to reactor volume, normalizing a 2.5 L batch to one cubic metre inflates absolute cost and specific energy well above full-scale plant values; these figures therefore serve only to compare controllers on a common basis, and only their relative differences on identical batches carry engineering meaning. Cross-simulator robustness is further audited on a 5-member probabilistic ensemble world model (PETS) \citep{Chua2018}, Day-3 influent shocks ($\Delta\mathrm{COD} = +1500$ mg/L, $\Delta\mathrm{pH} = +0.9$, $\mathrm{DO} \times 0.5$), actuator capacity mismatch ($\pm 20\%, -45\%$), and 100\% camera blackout.
+
+% ==============================================================================
+\section{Results and Discussion}
+% ==============================================================================
+
+This section presents the six-dimension simulator audit, the uniform 100-batch benchmark across control paradigms, paired techno-economic sensitivity, multi-seed pH safety mechanisms, closed-loop Batch \#7 operation, stress-test robustness, and practical deployment limitations.
+
+\subsection{Calibrated Simulator Fidelity and Sim-to-Real Boundary}
+
+Six-dimension validation against the 14 real laboratory batches (K1--K16) confirms substantial distributional and physical improvement over the uncalibrated simulator while exposing clear sim-to-real boundaries (Fig.~\ref{fig:sim}). Across marginal distributions, the calibrated simulator improved normalized Wasserstein distance ($W_{1}$) on all eight measured sensors (8 of 8). Mean $W_{1}$ fell by 77.9\%, from 0.6323 to 0.1395, with the largest reductions on COD ($+87.7\%$), BOD ($+87.6\%$), TDS ($+82.7\%$), TSS ($+80.6\%$), dissolved ammonia ($+65.7\%$), DO ($+55.0\%$), and pH ($+40.0\%$, from 0.2681 to 0.1607). However, on the stricter Kolmogorov-Smirnov (KS) statistic, only 7 of 8 sensors improved because water temperature degraded slightly by 4.7\% (KS 0.1116 versus 0.1066) due to diurnal ambient simplification.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.89\textwidth]{figures/fig2_simulator_validation.pdf}
+ \caption{Six-dimension simulator fidelity against 14 real laboratory batches (K1--K16): (a) relative marginal error reduction showing W$_{1}$ improvement across 8/8 sensors and KS improvement across 7/8 sensors (water temperature $-4.7\%$); (b) summary of multivariate, temporal, discriminator, and downstream TSTR dynamics metrics highlighting the persistent Random Forest AUC gap.}
+ \label{fig:sim}
+\end{figure*}
+
+Multivariate and temporal fidelity improved concurrently: correlation sign agreement rose from 82.6\% to 91.3\%, RBF MMD$^{2}$ fell tenfold from 0.1279 to 0.0123, lag autocorrelation MAE dropped by 84.1\% (0.3893 to 0.0619), and standardized DTW fell nearly fourfold (0.2118 to 0.0552), although the $9\times 9$ correlation Frobenius norm remained higher than the uncalibrated simulator (1.6293 versus 1.3665). All seven physical intervention probes passed, and one-step TSTR dynamics prediction on held-out laboratory runs K12, K14, and K16 reached $R^{2} = +0.752$ (approaching the real-to-real ceiling of 0.842, whereas the uncalibrated simulator failed at $-2.162$). Nevertheless, two important limitations persist: a nonlinear Random Forest discriminator still separates synthetic from real trajectories with $\mathrm{AUC} = 0.971$ (logistic regression $\mathrm{AUC} = 0.888$), and the PETS world model achieves only $R^{2} = 0.39$ for COD on raw laboratory transitions despite reaching a combined $R^{2} = 0.9066$ on calibrated transitions. Consequently, all closed-loop control metrics reported below must be interpreted strictly as sim-to-sim findings rather than confirmed wet-lab performance.
+
+\subsection{Uniform 100-Batch Benchmark Across Control Paradigms}
+
+Table~\ref{tab:benchmark} and Fig.~\ref{fig:bench} present the uniform 100-batch deterministic leaderboard. The proposed configuration, Safe RLHF with the alkalinity guard active during both training and evaluation, reached 79.0\% mean full compliance (SD 11.1 across the five seeds), CPS 71.18 (SD 8.51), mean cost IDR 6,385/batch (IDR 2.55 million/m$^{3}$), 4.14 kWh/batch, and 6.51 ms/step. Measured against the targets set for this revision, the energy target was met and the compliance target was not. Electricity fell 20.7\% below Rule-Based PI (4.14 versus 5.22 kWh; Holm-adjusted $p < 0.0001$), but compliance remained 13.0 points below Gain-Scheduled PI-FF (92.0\%) and 15.0 points below Rule-Based PI (94.0\%). Three controllers outrank the proposed configuration on CPS: Mechanistic NMPC with a perfect model (87.97), PI-FF (85.65), and PI (82.89). The proposed configuration is also not a member of the true cost-compliance Pareto front, which contains only TD3/DDPG, Mechanistic NMPC, PI-FF, and PI. Two qualifications apply to the physics-based controllers. Mechanistic NMPC requires unobservable internal states ($\mathrm{COD}_{\mathrm{fast}}$, $\mathrm{DIC}$, $z_{\mathrm{net}}$) that standard IoT rigs do not measure, costs 687.5 ms/step against 6.51 ms/step, and collapses to 0.0\% compliance once a 20\% plant mismatch is introduced (CPS 54.93), whereas the learned controller never sees the plant equations at all. Within the model-free RL family, Lagrangian-SAC ($M=1$ with SFT warm-start) attained higher compliance (86.0\%) and a higher CPS (75.52) than the proposed configuration while consuming 47.3\% more electricity and costing 51.1\% more (IDR 9,647 versus IDR 6,385).
+
+The single largest determinant of compliance is the alkalinity guard rather than any learned component. Removing the guard entirely collapses the same five seeds from 79.0\% to 7.0\% compliance (CPS 45.71), with the hourly violation rate rising from 8.97\% to 35.63\% and the episode violation rate from 26.0\% to 93.4\%. Because the guard reproduces bounds already present in the PI and PI-FF baselines, including PI's proportional dissolved-oxygen demand, it is itself a competent controller, and a comparison that credited its effect to reinforcement learning would be misleading. Table~\ref{tab:guardattr} therefore reports the guard applied to policies carrying no learned content. The guard acting on a null policy already achieves 71.0\% compliance at the lowest operating cost of any controller examined (IDR 4,392, 3.03 kWh, CPS 66.44), so the net contribution of the learned policy is $+8.0$ compliance points and $+4.74$ CPS over the guard alone. The guard acting on uniform random actuator noise reaches 89.0\% compliance, but it does so by dosing reagents indiscriminately at IDR 53,552/batch, an order of magnitude above every other entry, which drives CPS down to 49.45. High compliance alone is therefore not evidence of control competence once cost is audited. Two further observations indicate that the learned policy does real work. First, the guard intervenes on 64.1\% of steps on average rather than on all of them. Second, the per-seed guard intervention rate is strongly negatively rank-correlated with outcome (Spearman $\rho = -0.900$, $p = 0.0374$, against both compliance and CPS): the two seeds the guard overrides least, at 35.2\% and 46.1\% of steps, are the two best seeds at 89.0\% and 93.0\% compliance, whereas seed 202, overridden at every step, is the worst at 70.0\%. The guard functions as a safety envelope that the better policies rarely need, not as the controller of record.
+
+The component ablations in Table~\ref{tab:benchmark}, all run on the identical five seeds, support two of the four learned components named in contribution 2 and contradict one. Risk-aware selection is clearly supported: removing it costs 13.6 compliance points (65.4\% versus 79.0\%) and 4.79 CPS, and raises the episode violation rate from 26.0\% to 86.6\%. The over-aeration penalty is weakly supported. Removing it costs 2.0 compliance points and 1.49 CPS. The two-part hurdle policy is supported through cost rather than compliance: removing it raises compliance slightly, to 82.2\%, but increases operating cost by 45.1\% (IDR 9,267 versus IDR 6,385) and leaves CPS essentially unchanged at 70.86, which is consistent with its stated purpose of suppressing unnecessary reagent doses under roughly 1:15 zero inflation. The PID-Lagrangian multiplier, however, is not supported by this evidence. Removing it improved both compliance (83.8\% versus 79.0\%) and CPS (75.58 versus 71.18) at comparable cost. We report this outcome as measured rather than adjusting the claim, and we do not have evidence that the multiplier contributes to nominal closed-loop performance in this setting; a plausible explanation, which these experiments do not test, is that the alkalinity guard already enforces the same constraint more directly. The dual multiplier would then be left penalizing feasible actions. Two components are likewise unsupported under nominal conditions: removing visual modality dropout improves compliance to 86.0\% and CPS to 76.60, and removing the camera modality altogether changes nothing (79.2\% versus 79.0\%). On this evidence the camera is an optional input rather than a required one, and it is labeled as such in Fig.~\ref{fig:arch}. Unlike the other components, visual dropout is not rescued by the stress tests either: under total camera blackout the variant trained without dropout still reaches 86.2\% compliance against 78.6\% for the proposed configuration (Section~3.6). The simplest reading consistent with all three measurements is that the visual modality carries little information in this setup, so blanking the camera costs nothing and training against simulated camera loss only adds noise. This is consistent with the sensor-only reward model already outperforming the multimodal one.
+
+\begin{table*}[t]
+\centering
+\caption{Uniform 100-batch deterministic benchmark across classical process control, white-box mechanistic NMPC, the proposed Safe RLHF controller with its alkalinity-guard variants, 11 model-free reinforcement learning baselines, and the eight component ablations, ranked by composite performance score (CPS) within each group. The proposed configuration and every ablation are evaluated on the same five seeds (42, 102, 202, 303, 404) and reported as mean (standard deviation) across seeds. Abbreviations: Comp., full PerMenLHK No. 5/2014 compliance; Day, day of first sustained compliance; hVR, hourly violation rate; EpVR, episode violation rate. The bold row is the proposed configuration; values are not bolded because the proposed configuration does not attain the best value in any column.}
+\label{tab:benchmark}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Controller (100 batches)} & \textbf{Comp. (\%)} & \textbf{Day} & \textbf{COD (\%)} & \textbf{Cost (IDR)} & \textbf{kWh} & \textbf{hVR (\%)} & \textbf{EpVR (\%)} & \textbf{CPS} & \textbf{ms/step} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Classical and white-box mechanistic control}} \\
+Mechanistic NMPC (perfect model) & 67.0 & 13.78 & 88.73 & 2,308 & 1.51 & 2.02 & 35.0 & 87.97 & 687.5 \\
+Gain-Scheduled PI-FF & 92.0 & 10.87 & 89.79 & 5,042 & 3.34 & 4.25 & 13.0 & 85.65 & 0.04 \\
+Rule-Based PI & 94.0 & 10.87 & 90.83 & 7,803 & 5.22 & 2.54 & 13.0 & 82.89 & 0.03 \\
+Mechanistic NMPC (20\% mismatch) & 0.0 & 16.00 & 67.22 & 2,945 & 1.51 & 22.75 & 100.0 & 54.93 & 706.6 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Proposed controller and alkalinity-guard variants}} \\
+\textbf{Safe RLHF + guard (train \& eval)} & 79.0 (11.1) & 11.75 & 77.39 & 6,385 & 4.14 & 8.97 & 26.0 & 71.18 (8.51) & 6.51 \\
+Safe RLHF + guard (eval. only) & 82.4 (11.1) & 11.45 & 80.59 & 7,030 & 4.30 & 7.60 & 29.2 & 73.61 (8.94) & 6.30 \\
+Safe RLHF without guard & 7.0 (15.7) & 15.58 & 65.96 & 5,991 & 3.40 & 35.63 & 93.4 & 45.71 (4.86) & 5.94 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Model-free RL and supervised baselines}} \\
+Lagrangian-SAC ($M=1$, SFT) & 86.0 & 11.35 & 87.51 & 9,647 & 6.10 & 4.87 & 28.0 & 75.52 & 6.20 \\
+DPPO (offline preference) & 4.0 & 15.94 & 92.56 & 11,657 & 8.07 & 45.88 & 100.0 & 49.90 & 1.34 \\
+HCR / SFT \citep{Mirda2026HCR} & 3.0 & 15.95 & 93.44 & 13,764 & 9.53 & 53.66 & 100.0 & 47.34 & 1.38 \\
+CQL (offline only) \citep{Kumar2020} & 4.0 & 15.93 & 92.57 & 13,778 & 9.54 & 56.77 & 100.0 & 46.09 & 1.32 \\
+Safe RL without preference & 0.0 & 16.00 & 67.91 & 6,997 & 4.61 & 39.63 & 100.0 & 38.04 & 6.60 \\
+Standard SAC (unconstr.) \citep{Haarnoja2018} & 14.0 & 15.32 & 74.74 & 45,743 & 5.69 & 54.62 & 100.0 & 31.46 & 1.35 \\
+IQL (offline only) \citep{Kostrikov2022} & 0.0 & 16.00 & 19.53 & 998 & 0.69 & 24.12 & 100.0 & 19.35 & 1.09 \\
+PPO-Lagrangian \citep{Ray2019} & 35.0 & 14.96 & 42.09 & 23,040 & 2.48 & 52.30 & 100.0 & 19.08 & 1.24 \\
+PPO (unconstr.) \citep{Schulman2017} & 0.0 & 16.00 & 25.06 & 1,306 & 0.74 & 43.70 & 100.0 & 17.67 & 1.24 \\
+SAC-Lagrangian ($M=4$, no pref.) & 0.0 & 16.00 & 8.96 & 1,294 & 0.13 & 50.58 & 100.0 & 7.99 & 5.02 \\
+TD3 / DDPG (unconstr.) \citep{Fujimoto2018} & 0.0 & 16.00 & 3.43 & 470 & 0.00 & 100.00 & 100.0 & 3.05 & 1.46 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Component ablations (five identical seeds)}} \\
+without visual dropout & 86.0 (7.9) & 11.15 & 83.68 & 7,281 & 4.45 & 6.26 & 22.0 & 76.60 (6.29) & 6.46 \\
+tight pH margin & 86.0 (9.9) & 11.37 & 84.15 & 7,562 & 4.50 & 6.41 & 26.0 & 76.53 (6.80) & 6.47 \\
+without PID-Lagrangian & 83.8 (12.2) & 11.50 & 81.92 & 6,566 & 4.11 & 7.08 & 22.8 & 75.58 (9.41) & 6.40 \\
+without two-part hurdle policy & 82.2 (10.5) & 11.30 & 80.50 & 9,267 & 4.18 & 7.45 & 23.2 & 70.86 (6.40) & 6.04 \\
+actuator randomization & 81.2 (10.1) & 11.83 & 79.80 & 7,466 & 4.22 & 9.19 & 51.4 & 70.83 (7.05) & 6.74 \\
+sensor-only (no camera) & 79.2 (8.5) & 11.66 & 77.78 & 7,321 & 4.19 & 9.10 & 30.6 & 70.39 (5.24) & 5.99 \\
+without over-aeration penalty & 77.0 (10.5) & 11.84 & 76.17 & 6,552 & 3.92 & 9.30 & 32.8 & 69.69 (7.18) & 6.44 \\
+without risk-aware selection & 65.4 (7.4) & 13.39 & 83.18 & 7,538 & 5.21 & 15.18 & 86.6 & 66.39 (6.24) & 1.51 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Guard-attribution control on the same 100 canonical test batches. The identical alkalinity guard is applied on top of policies that carry no learned content, which isolates the share of performance attributable to the guard rather than to reinforcement learning. Guard, share of decision steps on which the guard altered the commanded action. Values for the random policy are the mean (standard deviation) over three noise seeds; values for the trained policy are the mean (standard deviation) over the five training seeds.}
+\label{tab:guardattr}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Controller} & \textbf{Comp. (\%)} & \textbf{COD (\%)} & \textbf{Cost (IDR)} & \textbf{Guard (\%)} & \textbf{CPS} \\
+\midrule
+Null policy, no guard & 0.0 & 2.42 & 0 & 0.0 & 2.17 \\
+Guard on null policy & 71.0 & 70.28 & 4,392 & 100.0 & 66.44 \\
+Guard on random policy & 89.0 (2.0) & 87.53 & 53,552 & 99.6 & 49.45 (1.71) \\
+\midrule
+Guard on trained policy & 79.0 (11.1) & 77.39 & 6,385 & 64.1 & 71.18 (8.51) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.9\textwidth]{figures/fig3_uniform_benchmark.pdf}
+ \caption{Uniform 100-batch official benchmark: (a) composite performance score ranking across model-based NMPC, classical PI/PI-FF, Safe RLHF, HCR, and 11 model-free RL baselines; (b) operating cost versus PerMenLHK compliance trade-off showing the upper-left ideal frontier.}
+ \label{fig:bench}
+\end{figure*}
+
+Taken together, these results establish an engineering hierarchy that the present evidence does not overturn. When exact mechanistic equations or domain-tuned feedback laws are available, physics-based control remains preferable on every aggregate criterion reported here. What the learned controller offers instead is independence from those requirements: it derives a multi-actuator dosing policy from historical IoT logs and structured preference feedback, without an analytical plant model at deployment, at 6.51 ms/step, and it degrades gracefully where NMPC does not. It retains 79.0\% compliance on batches where NMPC with a 20\% plant mismatch retains none. Its remaining deficit against PI-FF is concentrated in COD removal (77.39\% versus 89.79\%) and in the hourly violation rate (8.97\% versus 4.25\%), not in energy, where it is the more economical of the two against PI. Closing that deficit, rather than the stability of training, is now the open problem.
+
+\subsection{Paired Statistical Analysis and Volume-Normalized Laboratory Cost Sensitivity}
+
+Table~\ref{tab:stats} reports the paired 100-batch comparison against both classical references, with Holm correction applied across the 12 metrics in each block. Against Rule-Based PI, the proposed controller is significantly cheaper and significantly more energy-efficient. Operating cost fell by IDR 1,418/batch (95\% CI $[-1,869; -1,006]$, $-18.2\%$) and electricity by 1.08 kWh/batch (95\% CI $[-1.38; -0.79]$, $-20.7\%$), both at $p < 0.0001$. Volume-normalized cost fell from IDR 3.12 to IDR 2.55 million/m$^{3}$, unit COD removal cost from IDR 834 to IDR 746 thousand/kg, and specific energy from 551.9 to 481.0 kWh/kg COD. The same comparison, however, shows PI significantly ahead on compliance ($-15.0$ points), hourly violation rate ($+6.44$ points), and time to compliance ($+0.88$ days), all at $p < 0.0001$. Against Gain-Scheduled PI-FF, the proposed controller is significantly worse on every criterion that reached significance: it cost IDR 1,343/batch more ($+26.6\%$), consumed 0.80 kWh more, and gave up 13.0 compliance points ($p = 0.0004$) and 14.46 CPS ($p < 0.0001$). The energy-efficiency claim in the title is therefore supported against standard PI and not against PI-FF.
+
+Because the composite performance score aggregates compliance, safety, and cost under a fixed weighting, its ranking could be an artifact of that choice. Re-scoring all controllers under three alternative weightings leaves the ranking essentially unchanged: relative to the nominal weighting $(0.40, 0.35, 0.25)$, Spearman rank correlation is 0.9959 under a COD-focused weighting $(0.50, 0.30, 0.20)$, 0.9938 under a safety-focused weighting $(0.30, 0.50, 0.20)$, and 0.9917 under a cost-focused weighting $(0.30, 0.30, 0.40)$. Mechanistic NMPC, PI-FF, and PI occupy the top three positions under every weighting tested, and the proposed controller does not enter the top three under any of them. A weighting-free check agrees: the true Pareto front in cost-compliance space contains only four controllers, namely TD3/DDPG (IDR 470, 0.0\% compliance), Mechanistic NMPC (IDR 2,308, 67.0\%), Gain-Scheduled PI-FF (IDR 5,042, 92.0\%), and Rule-Based PI (IDR 7,803, 94.0\%). The proposed controller is dominated by PI-FF, which is both cheaper and more compliant, so its exclusion from the front does not depend on how the composite score is weighted.
+
+Three metrics illustrate why the mean and median differences are both reported. For CPS, COD removal, and episode violation rate against PI, the bootstrap interval for the mean difference excludes zero while the Wilcoxon test is not significant after Holm correction (CPS $-11.71$, 95\% CI $[-16.2; -7.6]$, $p = 0.1358$; COD removal $-13.44$, 95\% CI $[-18.3; -8.9]$, $p = 0.1856$). This is not a contradiction. The bootstrap interval summarizes the mean difference, whereas the Wilcoxon test examines the rank shift of the paired differences, and the difference distribution here is strongly right-skewed: the median difference is $+0.09$ CPS and $+0.04$ percentage points of COD removal, that is, the two controllers are indistinguishable on the typical batch, and the negative mean is produced by a minority of batches on which the learned controller fails badly. Reporting the median difference alongside the mean makes the two tests agree in interpretation, and it identifies the deficit as a tail problem on a subset of influent conditions rather than a uniform shortfall.
+
+Converting laboratory batch expenditures to process-engineering scales clarifies the economic relevance of the savings against PI, and the eight-scenario sensitivity audit in Fig.~\ref{fig:robust}(a) shows the direction is stable. The cost advantage over PI remained statistically significant in all eight scenarios after Holm correction, ranging from $-16.6\%$ under a high-efficiency 15 W pump to $-19.1\%$ under a 40 W blower, and it survived a $\pm 20\%$ electricity tariff shift, a $\pm 30\%$ reagent price shift, and the inclusion of a biomass credit at IDR 35/g ($-18.1\%$ net). This is a change from the pre-revision configuration, whose cost advantage disappeared under the 15 W pump. The cost disadvantage against PI-FF is equally stable and spans a narrow band of $+25.8\%$ to $+27.5\%$ across the same eight scenarios. Because aeration electricity dominates operating expenditure, the economic case for learned energy curtailment scales with blower power draw and local tariffs, but it does not close the gap to a well-tuned gain-scheduled controller.
+
+\begin{table*}[t]
+\centering
+\caption{Paired 100-batch statistical comparison of the proposed Safe RLHF controller against both classical references. Each batch pairs the five-seed mean response against the deterministic reference on the identical batch. Differences are reported as both the mean difference and the median difference, each with a 10,000-resample 95\% bootstrap confidence interval, because several difference distributions are strongly right-skewed and the two summaries then disagree. The $p$-values are Wilcoxon signed-rank tests after Holm correction across the 12 metrics within each reference block; n.s. marks results that are not significant at $\alpha = 0.05$.}
+\label{tab:stats}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.85cm}rr>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}p{3.15cm}r@{}}
+\toprule
+\textbf{Metric ($N = 100$ paired batches)} & \textbf{Safe RLHF} & \textbf{Reference} & \textbf{Diff. of means [95\% CI]} & \textbf{Diff. of medians [95\% CI]} & \textbf{$p$ (Holm)} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Versus Rule-Based PI (reference controller)}} \\
+Operating cost (IDR / 2.5 L batch) & 6,385 & 7,803 & -1,418 [-1,869;\,-1,006] & -393 [-562;\,-312] & $<$0.0001 \\
+Volume-normalized cost (million IDR / m$^{3}$) & 2.55 & 3.12 & -0.57 [-0.75;\,-0.40] & -0.16 [-0.23;\,-0.12] & $<$0.0001 \\
+Specific COD cost (kIDR / kg COD) & 746.3 & 834.1 & -87.8 [-111.8;\,-65.1] & -45.3 [-60.7;\,-33.0] & $<$0.0001 \\
+Electricity (kWh / batch) & 4.14 & 5.22 & -1.08 [-1.39;\,-0.80] & -0.39 [-0.48;\,-0.26] & $<$0.0001 \\
+Specific energy (kWh / kg COD) & 481.0 & 551.9 & -70.9 [-87.6;\,-55.3] & -40.8 [-46.0;\,-31.5] & $<$0.0001 \\
+Net cost w/ biomass (IDR / batch) & 6,371 & 7,779 & -1,408 [-1,859;\,-997] & -389 [-555;\,-302] & $<$0.0001 \\
+Composite performance score (0--100) & 71.18 & 82.89 & -11.71 [-16.17;\,-7.57] & 0.09 [-0.47;\,+0.34] & 0.1358 n.s. \\
+COD removal (%) & 77.39 & 90.83 & -13.44 [-18.31;\,-8.90] & 0.04 [-0.02;\,+0.11] & 0.1856 n.s. \\
+Full PerMenLHK compliance (%) & 79.0 & 94.0 & -15.0 [-20.4;\,-10.0] & 0.0 [+0.0;\,+0.0] & $<$0.0001 \\
+Episode violation rate (%) & 26.0 & 13.0 & 13.0 [+4.0;\,+21.6] & 0.0 [+0.0;\,+0.0] & 0.1038 n.s. \\
+Hourly violation rate (%) & 8.97 & 2.54 & 6.44 [+3.87;\,+9.30] & 0.00 [+0.00;\,+0.00] & $<$0.0001 \\
+Compliance day (days) & 11.75 & 10.87 & 0.88 [+0.62;\,+1.17] & 0.20 [+0.15;\,+0.35] & $<$0.0001 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Versus Gain-Scheduled PI-FF (strongest baseline)}} \\
+Operating cost (IDR / 2.5 L batch) & 6,385 & 5,042 & 1,343 [+902;\,+1,748] & 2,418 [+2,262;\,+2,562] & $<$0.0001 \\
+Volume-normalized cost (million IDR / m$^{3}$) & 2.55 & 2.02 & 0.54 [+0.36;\,+0.70] & 0.97 [+0.91;\,+1.02] & $<$0.0001 \\
+Specific COD cost (kIDR / kg COD) & 746.3 & 550.9 & 195.4 [+159.2;\,+230.4] & 243.6 [+225.6;\,+269.3] & $<$0.0001 \\
+Electricity (kWh / batch) & 4.14 & 3.34 & 0.80 [+0.50;\,+1.07] & 1.55 [+1.48;\,+1.66] & $<$0.0001 \\
+Specific energy (kWh / kg COD) & 481.0 & 357.4 & 123.6 [+101.7;\,+144.7] & 164.8 [+139.6;\,+172.2] & $<$0.0001 \\
+Net cost w/ biomass (IDR / batch) & 6,371 & 5,020 & 1,351 [+910;\,+1,755] & 2,427 [+2,268;\,+2,567] & $<$0.0001 \\
+Composite performance score (0--100) & 71.18 & 85.65 & -14.46 [-18.69;\,-10.56] & -3.42 [-3.57;\,-3.14] & $<$0.0001 \\
+COD removal (%) & 77.39 & 89.79 & -12.40 [-17.08;\,-8.10] & 0.17 [+0.09;\,+0.22] & 0.7833 n.s. \\
+Full PerMenLHK compliance (%) & 79.0 & 92.0 & -13.0 [-18.6;\,-7.6] & 0.0 [+0.0;\,+0.0] & 0.0004 \\
+Episode violation rate (%) & 26.0 & 13.0 & 13.0 [+8.6;\,+18.0] & 0.0 [+0.0;\,+0.0] & $<$0.0001 \\
+Hourly violation rate (%) & 8.97 & 4.25 & 4.73 [+2.92;\,+6.80] & 0.00 [+0.00;\,+0.00] & $<$0.0001 \\
+Compliance day (days) & 11.75 & 10.87 & 0.88 [+0.60;\,+1.18] & 0.35 [+0.20;\,+0.40] & $<$0.0001 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Multi-Seed pH Safety Audit and Biochemical Mechanisms of Dark-Phase Excursions}
+
+Table~\ref{tab:safety} reports exact hourly and episode-level excursions above $\mathrm{pH} = 9.0$ and below $\mathrm{pH} = 6.0$ across all five seeds on the full 100-batch suite (500 episodes), replacing the LED-illumination proxy used in earlier single-seed audits. Two results stand out. First, acidic excursions are absent: no seed, with or without the guard, produced a single hour below $\mathrm{pH} = 6.0$, and the global pH minimum of 6.20 is exactly the lowest initial pH in the test set, so no controller drove pH below the value it inherited from the influent. Late-stage nitrification acidification, which reached $\mathrm{pH} = 3.70$ in the pre-revision configuration, is therefore eliminated. Because the guard-free variant shares this pH floor, the elimination is attributable to the retrained policy and the corrected KL anchor weight rather than to the guard. Second, the guard governs the alkaline side. With the guard active, 0.221\% of audited hours and 9.4\% of episodes exceeded $\mathrm{pH} = 9.0$, with a maximum of 9.50. Removing the guard raises these to 45.753\% of hours and 58.8\% of episodes, with a maximum of 10.83, which is past the irreversible physiological crash boundary of $\mathrm{pH} = 10.5$. On the alkaline criterion the proposed controller is therefore between the two classical references rather than behind both: it exceeds $\mathrm{pH} = 9.0$ in fewer hours than Rule-Based PI (0.221\% versus 0.431\%) and reaches a lower maximum (9.50 versus 9.65), while Gain-Scheduled PI-FF remains the safest on this axis (0.144\%, maximum 9.26). All three controllers violate the corridor in approximately 9\% of episodes.
+
+The dark-phase share identifies the mechanism and separates the three controllers cleanly. For Rule-Based PI, 98.2\% of alkaline hours occur in darkness, which is the signature of aeration-driven CO$_{2}$ stripping: with photosynthesis inactive, sustained aeration strips dissolved inorganic carbon and the carbonate buffer shifts upward. For PI-FF the share is 0.0\%, because its gain-scheduled DO curtailment suppresses exactly that mode. The proposed controller sits at 62.2\% pooled, but the per-seed values span 0.0\% to 100.0\% and track the guard intervention rate: seed 42, which the guard overrides least and which attains the highest compliance, shows 0.0\% dark-phase alkaline hours, whereas seeds 202 and 404, overridden most, show 100.0\% and 94.6\%. The policies that learned to curtail aeration during the dark phase on their own do not rely on the guard to do it for them, and they are the policies that perform best.
+
+\begin{table*}[t]
+\centering
+\caption{pH safety audit on the 100 canonical test batches, separating upper alkaline ($\mathrm{pH} > 9.0$) from lower acidic ($\mathrm{pH} < 6.0$) excursions at both hourly and episode resolution. Ep., episodes audited; h$>9$ and h$<6$, percentage of audited hours outside the corridor; Ep$>9$ and Ep$<6$, percentage of episodes containing at least one such hour; Dark $>9$, share of alkaline hours occurring during the dark phase. The pH minimum of 6.20 equals the lowest initial pH in the test set, so no controller in this table drove pH below its starting value.}
+\label{tab:safety}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Controller} & \textbf{Ep.} & \textbf{Comp. (\%)} & \textbf{h$>9$ (\%)} & \textbf{h$<6$ (\%)} & \textbf{Ep$>9$ (\%)} & \textbf{Ep$<6$ (\%)} & \textbf{pH [min, max]} & \textbf{Dark $>9$ (\%)} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Proposed controller, five seeds pooled and per seed}} \\
+\textbf{Safe RLHF + guard (pooled)} & 500 & 79.0 & 0.221 & 0.000 & 9.4 & 0.0 & [6.20, 9.50] & 62.2 \\
+\quad seed 42 & 100 & 93.0 & 0.138 & 0.000 & 9.0 & 0.0 & [6.20, 9.26] & 0.0 \\
+\quad seed 102 & 100 & 72.0 & 0.414 & 0.000 & 10.0 & 0.0 & [6.20, 9.50] & 92.7 \\
+\quad seed 202 & 100 & 70.0 & 0.187 & 0.000 & 9.0 & 0.0 & [6.20, 9.26] & 100.0 \\
+\quad seed 303 & 100 & 89.0 & 0.172 & 0.000 & 10.0 & 0.0 & [6.20, 9.26] & 23.8 \\
+\quad seed 404 & 100 & 71.0 & 0.194 & 0.000 & 9.0 & 0.0 & [6.20, 9.26] & 94.6 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Guard removed, same five seeds}} \\
+Safe RLHF, guard removed & 500 & 7.0 & 45.753 & 0.000 & 58.8 & 0.0 & [6.20, 10.83] & 81.7 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Classical references}} \\
+Rule-Based PI & 100 & 94.0 & 0.431 & 0.000 & 9.0 & 0.0 & [6.17, 9.65] & 98.2 \\
+Gain-Scheduled PI-FF & 100 & 92.0 & 0.144 & 0.000 & 9.0 & 0.0 & [6.20, 9.26] & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.96\textwidth]{figures/fig4_100batch_safety_boxplots.pdf}
+ \caption{Full 100-batch distribution and multi-seed pH safety audit: (a) operating cost distribution over all 100 batches. The red diamond marks Batch \#7. (b) extreme hourly maximum and minimum pH envelopes per episode; (c) episode-level breakdown of upper ($\mathrm{pH} > 9.0$) versus lower ($\mathrm{pH} < 6.0$) pH violations.}
+ \label{fig:safety}
+\end{figure*}
+
+Attributing each out-of-corridor hour to the decision-step action that produced it decomposes the residual alkaline drift. Across all 500 episodes the audit covers 108,414 hours, of which 233 exceeded $\mathrm{pH} = 9.0$ and none fell below $\mathrm{pH} = 6.0$. Of the alkaline hours, 67.8\% occurred while the LED was already extinguished ($\le 100$ lux), so photosynthetic carbon uptake cannot be the dominant cause. Among those dark alkaline hours, 69.0\% followed sustained aeration of at least 4.0 h/6 h and the mean commanded aeration was 5.14 h/6 h, which is the signature of CO$_{2}$ stripping through Eq.~(\ref{eq:dic}): with photosynthesis inactive, continued gas exchange removes dissolved inorganic carbon and shifts the carbonate buffer upward. Residual alkalinity generated during the earlier photosynthetic and organic-acid oxidation phases is then held above the corridor limit. Inoculum addition contributed to none of these hours. One result, however, revises the mechanistic account given in the pre-revision manuscript, which attributed only 0.5\% of alkaline steps to buffer dosing. In the present configuration 72.8\% of dark alkaline hours were preceded by a $\mathrm{NaHCO}_{3}$ dose. This is consistent with the guard's design rather than contrary to it: the alkali interlock evaluates pH at the decision instant and blocks dosing only once $\mathrm{pH} \ge 8.00$, so a dose issued legitimately below that threshold can still drive the reactor past 9.0 during the following six hours. Buffer dosing is therefore a genuine secondary contributor to alkaline overshoot, and tightening the interlock threshold or making it predictive rather than instantaneous is a concrete and inexpensive improvement that these experiments identify but do not test.
+
+\subsection{Closed-Loop Operational Behavior on Unseen Batch \#7}
+
+To illustrate step-by-step control behavior on a single unseen influent condition, Fig.~\ref{fig:batch7} compares the proposed controller against both Rule-Based PI and Gain-Scheduled PI-FF on Batch \#7 (initial COD 3,878.8 mg/L, pH 7.04, DO 1.41 mg/L, biomass 0.279 g/L). The learned policy shown is seed 42, which was selected on the 30-batch validation set alone and never on the test batches. Safe RLHF reached full five-parameter compliance on Day 10.75 (final COD 143.6 mg/L, BOD 45.8 mg/L, TSS 224.3 mg/L, NH$_{3}$ 33.0 mg/L, pH 7.76) with zero hourly pH violations across all audited hours (envelope 7.76--8.95) at a cost of IDR 8,067 and 5.46 kWh. It removed 96.30\% of influent COD. Its actuator schedule illuminated the reactor in 16 of 46 decision steps, commanded 199.2 h of aeration in total (mean 4.33 h/6 h), dosed no $\mathrm{NaHCO}_{3}$ at all, and added 7 mL of starter inoculum.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.91\textwidth]{figures/fig5_batch7_v61_vs_pi.pdf}
+ \caption{Closed-loop control comparison on unseen Batch \#7, with the proposed controller (seed 42, selected on the validation set) against Rule-Based PI and Gain-Scheduled PI-FF: (a) COD removal trajectories; (b) hourly minimum-maximum pH envelopes, confirming zero corridor violations for all three controllers; (c) actuator schedules, with the PI reference dashed, showing the learned policy's intermittent illumination and its aeration curtailment during polishing.}
+ \label{fig:batch7}
+\end{figure*}
+
+On the identical batch, Rule-Based PI reached compliance 0.25 days earlier (Day 10.50, final COD 149.3 mg/L, pH 7.78, envelope 7.78--8.67) but commanded 208.8 h of aeration and 25 mL of inoculum. That cost IDR 8,346 and 5.52 kWh (CPS 88.03), so the learned controller was 3.3\% cheaper here. Gain-Scheduled PI-FF also reached compliance on Day 10.50 (final COD 151.6 mg/L, pH 7.37) using only 125.2 h of aeration (mean 2.78 h/6 h). Its cost was IDR 5,261 and 3.43 kWh (CPS 91.86), which is 53.3\% cheaper than the learned controller on this batch. All three controllers were fully compliant with zero hourly pH violations, so Batch \#7 separates them on energy rather than on safety. Placing the batch on the full 100-batch distribution in Fig.~\ref{fig:safety}(a) guards against reading too much into one episode, and here it works against the proposed method rather than for it: within seed 42, Batch \#7 lies at the 79th cost percentile and only the 36th CPS percentile. It is therefore a comparatively expensive and comparatively unremarkable episode rather than a favorable one. Seed 42 was fully compliant on 93 of its 100 batches.
+
+\subsection{Stress-Test Robustness and Architecture Ablations}
+
+Fig.~\ref{fig:robust}(b) and Table~S6 of the Supplementary Material summarize robustness under sensory, structural, and mechanical perturbation, with both classical references subjected to the identical perturbation. Three regimes leave the learned controller essentially intact. Total camera blackout costs it only 0.4 compliance points relative to nominal operation (78.6\% versus 79.0\%), a Day-3 influent shock raises compliance to 84.7\%, and transfer to the independently trained PETS world model raises it to 91.3\% with the lowest inter-seed spread observed anywhere in this study (SD 5.1). The PETS result is the one regime in which the learned controller outperforms a classical reference outright. It exceeds Rule-Based PI by 14.6 points (91.3\% versus 76.7\%), which indicates that its policy does not depend on idiosyncrasies of the calibrated simulator it was trained against. The camera-blackout result, however, does not support the visual components. The variant trained without visual dropout reaches 86.2\% under blackout and the sensor-only variant reaches 79.2\%, both above the proposed configuration's 78.6\%, so neither the camera modality nor dropout training is justified by this evidence.
+
+Actuator degradation exposes the controller's clearest weakness. A $+20\%$ actuator gain is handled well (84.7\%), but a $-20\%$ gain cuts compliance to 47.3\% with an inter-seed SD of 22.3, and a $-45\%$ gain reduces it to 11.3\%. Both classical references degrade far more gracefully under the same perturbation: PI-FF retains 83.3\% and 36.7\% and PI retains 86.7\% and 26.7\%. The cost column identifies the mechanism. Under $-45\%$ gain the learned controller spends only IDR 1,227 against IDR 2,399 for PI-FF, that is, it continues to command the aeration durations it learned on a healthy actuator, the delivered oxygen falls short, and it neither detects nor compensates for the deficit, whereas the classical controllers raise their commands because their feedback laws close on the measured dissolved-oxygen error. Explicit actuator randomization during training helps only marginally. It lifts compliance to 54.0\% and 16.0\% respectively, so the deficiency is not simply a lack of domain randomization but the absence of an integral action on the realized rather than the commanded oxygen transfer. Any pilot deployment therefore requires blower and lamp output to be metered and the actuator transfer function re-identified, which is the single most important practical caveat arising from these experiments.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig6_robustness_and_sensitivity.pdf}
+ \caption{Techno-economic sensitivity and operational stress-testing: (a) paired cost difference (Safe RLHF minus PI, 95\% bootstrap CI) across eight industrial scenarios showing non-significance under a 15 W pump; (b) full compliance comparison between Safe RLHF (seed 202) and Rule-Based PI across 100 unseen batches, Day-3 shocks, PETS cross-simulator transfer, and actuator capacity mismatch.}
+ \label{fig:robust}
+\end{figure*}
+
+
+\subsection{Behavioral Audit on Held-Out Real Laboratory Batches}
+
+The evaluations above are sim-to-sim, so they cannot establish that the learned policy would behave sensibly on real plant data. Runs K12, K14, and K16 were withheld from simulator calibration and from every offline pre-training stage, which permits an open-loop behavioral audit: the policy is queried on the real recorded states of those runs and its commanded actions are compared against what the laboratory operator actually did. Across the 211 six-hour decision points in the three runs, every commanded action fell inside the range of actions observed in the laboratory corpus, so the policy does not extrapolate outside physically exercised territory. It was, however, systematically more frugal than the operator: it commanded 2.34 h/6 h less aeration on average (3.14--3.51 h versus 5.36--5.87 h) and almost no illumination (40--54 lux versus 1,584--1,715 lux), which corresponds to 47.6\% to 55.9\% less electricity across the three runs. Two targeted probes behaved as the guard specifies: the LED was commanded off in 100\% of states with elevated pH, and injecting a synthetic acidic state at $\mathrm{pH} = 6.2$ triggered buffer dosing in 100\% of cases at a mean 2.66 g of $\mathrm{NaHCO}_{3}$.
+
+Two qualifications bound what this audit shows. It is open-loop, so the effluent trajectory that these actions would have produced is unknown and no compliance claim follows from it. Moreover, all three held-out runs were alkaline throughout (measured pH 7.99--9.36), which is the regime in which curtailing illumination and withholding buffer is the correct action, so the audit confirms that the policy's qualitative reasoning transfers to real states without demonstrating that its quantitative dosing is optimal. What it does rule out is the failure mode that matters most for a sim-trained controller, namely commanding physically implausible actions on real data.
+
+\subsection{Practical Deployment Boundaries and Study Limitations}
+
+Read as deployment guidance, these results map controllers onto the instrumentation each one presupposes rather than onto a single ranking. Mechanistic NMPC requires an identified plant model and online estimates of internal chemical state ($\mathrm{DIC}$, $z_{\mathrm{net}}$, and the fast and slow COD fractions) that standard IoT rigs do not provide: where accurate it is the cost-efficiency bound, and where wrong by 20\% it fails completely. Gain-Scheduled PI-FF requires reliable online pH, DO, and COD telemetry plus a correctly tuned gain schedule, and under those conditions it is the strongest controller measured here. The learned controller presupposes neither an analytical model nor a hand-tuned schedule: it is derived from logged operating history and structured preference feedback, runs two orders of magnitude faster than NMPC at 6.51 ms/step, and is the only controller here that improves when transferred to an independently trained world model. Its honest position is therefore as a route to automation for sites holding operating logs but lacking a validated process model or feedforward-tuning expertise: a site that can commission PI-FF should commission PI-FF, and the open problem for the learned approach is closing a 13-point compliance gap and a 26.6\% cost gap, not demonstrating feasibility.
+
+Six limitations must be stated explicitly. First, every closed-loop evaluation in this work is a sim-to-sim experiment calibrated from 14 laboratory batches rather than a wet-lab deployment. A Random Forest discriminator still separates synthetic from real trajectories at $\mathrm{AUC} = 0.971$ and the world model reaches only $R^{2} = 0.39$ for COD on raw laboratory transitions, so physical pilot validation remains essential before any operational claim. Second, the controller does not meet the compliance target set for this revision: at 79.0\% it remains 13.0 points below PI-FF and 15.0 points below PI, and it is 26.6\% more expensive than PI-FF, so of the three properties named in the title only energy efficiency is demonstrated, and only against standard PI. Third, inter-seed variance remains material even after the training instability was resolved: compliance spans 70.0\% to 93.0\% across the five seeds (SD 11.1), which means a single training run cannot be relied upon and seed selection must be performed on a held-out validation set, as it was here. Fourth, the controller is fragile to negative actuator degradation. It retains only 47.3\% compliance at $-20\%$ gain and 11.3\% at $-45\%$, substantially worse than either classical reference, because it does not close a loop on realized oxygen transfer. Fifth, the component ablations do not support all of the architecture: the PID-Lagrangian multiplier, the camera modality, and visual modality dropout each perform at least as well when removed, and a majority of the compliance attained is attributable to the alkalinity guard, which reproduces classical control bounds and reaches 71.0\% on its own. Sixth, the preference dataset relied on deterministic rubric labels rather than live operator rankings. A blind 150-pair human validation instrument has been built, but expert ratings and inter-rater Cohen's $\kappa$ have not yet been collected, so the reward model's agreement with expert judgement is still unverified.
+
+% ==============================================================================
+\section{Conclusions}
+% ==============================================================================
+
+This study extended single-step Hurdle Chained Regression \citep{Mirda2026HCR} to long-horizon sequential control for microalgae-based POME bioremediation through a safe offline-to-online RLHF framework, audited across 100 unseen batches, five seeds, eight economic scenarios, six perturbation regimes, and three control paradigms. The controller reached 79.0\% mean PerMenLHK compliance (SD 11.1) at CPS 71.18, reduced electricity by 20.7\% and operating cost by 18.2\% against Rule-Based PI (both $p < 0.0001$, Holm-corrected), and eliminated the late-stage acidification that produced $\mathrm{pH} = 3.70$ excursions before this revision: no episode in 500 fell below $\mathrm{pH} = 6.0$.
+
+The audit also establishes, transparently, that the method does not yet displace classical control. Gain-Scheduled PI-FF attained 92.0\% compliance at IDR 5,042/batch against IDR 6,385, and both it and Mechanistic NMPC with an exact model rank above the proposed controller, which remains outside the true cost-compliance Pareto front. Three findings qualify the architecture itself. The alkalinity guard applied to a policy with no learned content already reaches 71.0\% compliance at the lowest cost of any controller tested, leaving a net learned contribution of $+8.0$ points, yet the per-seed guard intervention rate is strongly negatively correlated with outcome (Spearman $\rho = -0.900$, $p = 0.0374$), so the better policies are precisely those the guard rarely overrides. Ablations on identical seeds support risk-aware selection and the over-aeration penalty, support the hurdle policy on cost rather than compliance, and do not support the PID-Lagrangian multiplier, the camera modality, or visual dropout. Decomposition of 108,414 audited hours attributes residual alkaline drift to dark-phase CO$_{2}$ stripping and, in 72.8\% of such hours, to buffer doses issued below the interlock threshold that overshoot within the following horizon.
+
+The practical priorities that follow are closing the compliance and cost gap to PI-FF, adding feedback on realized rather than commanded oxygen transfer to remove the fragility under actuator degradation, and validating the reward model against expert ratings before any pilot. Replicated wet-lab and pilot-scale deployments comparing Safe RLHF directly against PI-FF remain essential, since the discriminator and raw-transition world-model scores of Section~3.1 place a firm ceiling on what sim-to-sim evidence can establish.
+
+\section*{CRediT authorship contribution statement}
+Arya Pratama Rhama Putra: Methodology, Software, Formal analysis, Investigation, Visualization, Writing -- original draft. Irfan Mirda: Conceptualization, Data curation, Validation, Writing -- review \& editing. Riyanarto Sarno: Conceptualization, Supervision, Project administration, Funding acquisition, Writing -- review \& editing.
+
+\section*{Declaration of generative AI in scientific writing}
+During the preparation of this work the authors used Anthropic Claude in order to improve language and readability. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication. All figures were generated from the deterministic simulation logs by the authors' own scripts.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+The laboratory microalgae cultivation dataset (batches K1--K16) used for simulator calibration and offline pre-training is publicly available on Kaggle at \url{https://www.kaggle.com/datasets/melekbengi/data-kultivasi-mikroalga-k1-16}. The simulator source code, deterministic evaluation scripts, trained model checkpoints, 100-batch paired statistical outputs, and the blind 150-pair human validation kit are maintained in the project repository and will be made publicly available upon publication.
+
+{\footnotesize
+\setlength{\bibsep}{0pt plus 0.3ex}
+\bibliographystyle{apalike}
+\bibliography{references}
+}
+
+\end{document}

@@ -1,0 +1,333 @@
+% ==============================================================================
+% Supplementary Material for Cleaner Engineering and Technology (Elsevier)
+% ==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=2.3cm,bottom=2.3cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[none]{hyphenat}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[colorlinks=true,citecolor=black,linkcolor=black,urlcolor=blue]{hyperref}
+\urlstyle{same}
+
+\setstretch{1.15}
+\setlength{\parindent}{2.0em}
+\setlength{\parskip}{0.25em}
+\emergencystretch=3em
+\sloppy
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\captionsetup{labelsep=period,font=small,labelfont=bf}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false,skip=4pt}
+\captionsetup[figure]{justification=justified,singlelinecheck=true,skip=6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\textit{\small Cleaner Engineering and Technology -- Supplementary Material}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Supplementary Material}\\[0.45em]
+  {\large Safe Offline-to-Online Reinforcement Learning from Preference Feedback for Energy-Efficient and Compliant Microalgae-Based POME Bioremediation}\\[0.55em]
+  {\normalsize Rhama Putra$^{1}$, Irfan Mirda$^{1}$, Riyanarto Sarno$^{1*}$}\\[0.25em]
+  {\small\textit{$^{1}$Department of Informatics, Institut Teknologi Sepuluh Nopember, Kampus ITS Sukolilo, Surabaya 60111, Indonesia}}\\
+  {\small $^{*}$Corresponding author: \texttt{riyanarto@its.ac.id}}
+\end{center}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.4em}
+
+\section{Complete Mechanistic Simulator Equations}
+
+The closed-loop simulator models a 2.5 L working-volume enclosed photobioreactor cultivating \textit{Chlorella vulgaris} on undiluted palm oil mill effluent (POME). Each 6-hour decision step is integrated over six 1-hour sub-steps ($\Delta t = 1.0$ h, $\Delta t_{\mathrm{d}} = \Delta t / 24$ d) up to a maximum horizon of 384 hours (16 days).
+
+\subsection{Instantaneous Dosing and Volume Conservation}
+
+At the start of each 6-hour step, liquid additions of inoculum $a_{\mathrm{ino}}$ (mL) and molasses $a_{\mathrm{mol}}$ (mL) dilute all dissolved and particulate state reservoirs by $f_{\mathrm{dil}} = V_{\mathrm{work}} / (V_{\mathrm{work}} + a_{\mathrm{ino}} + a_{\mathrm{mol}})$, where $V_{\mathrm{work}} = 2500$ mL. Biomass increases by $(X_{\mathrm{ino}}\cdot 1.266)\,a_{\mathrm{ino}} / (V_{\mathrm{work}} + a_{\mathrm{ino}} + a_{\mathrm{mol}})$ and readily biodegradable chemical oxygen demand ($\mathrm{COD}_{\mathrm{fast}}$) increases by $C_{\mathrm{mol}}\,a_{\mathrm{mol}} / (V_{\mathrm{work}} + a_{\mathrm{ino}} + a_{\mathrm{mol}})$. Solid sodium bicarbonate dosing $a_{\mathrm{bic}}$ (g) adds $\Delta n_{\mathrm{bic}} = a_{\mathrm{bic}} / (M_{\mathrm{NaHCO}_{3}}\,V_{L})$ mol/L directly to both dissolved inorganic carbon ($\mathrm{DIC}$) and conservative strong-ion charge ($z_{\mathrm{net}}$), and adds $1000\,a_{\mathrm{bic}} / V_{L}$ mg/L to total dissolved solids ($\mathrm{TDS}$), where $V_{L} = 2.5$ L and $M_{\mathrm{NaHCO}_{3}} = 84.007$ g/mol.
+
+\subsection{Light Attenuation and Microalgal Growth Kinetics}
+
+Surface illuminance $a_{\mathrm{led}}$ (lux) is converted to photosynthetically active photon flux density $I_{0} = 0.0145\,a_{\mathrm{led}}$ ($\mu\mathrm{mol}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$). Column-averaged irradiance $I_{\mathrm{avg}}$ across optical depth $L = 12$ cm follows Beer-Lambert attenuation with optical depth $\tau_{\mathrm{opt}} = (k_{\mathrm{PAR}}\ln(10)\,X + k_{\mathrm{bg}})L$, where $k_{\mathrm{bg}} = 0.012 + 4.0\times 10^{-6}(\mathrm{COD}_{\mathrm{fast}} + \mathrm{COD}_{\mathrm{slow}})$:
+\begin{equation}
+  I_{\mathrm{avg}} = I_{0}\,\frac{1 - \exp(-\tau_{\mathrm{opt}})}{\tau_{\mathrm{opt}}}.
+\end{equation}
+Photoautotrophic and mixotrophic specific growth rates ($\mathrm{d}^{-1}$) combine Haldane-Bernard light response $f_{I}(I_{\mathrm{avg}})$, cardinal temperature and pH inflection factors $f_{T}(T)$ and $f_{\mathrm{pH}}(\mathrm{pH})$, Monod nutrient limitation, and free-ammonia inhibition:
+\begin{align}
+  \mu_{\mathrm{photo}} &= \mu_{\max,\mathrm{p}}\,f_{I}(I_{\mathrm{avg}})\,f_{T}(T)\,f_{\mathrm{pH}}(\mathrm{pH})\,\min\!\left(\frac{N}{N + K_{N}}, \frac{\mathrm{DIC}}{\mathrm{DIC} + K_{C}}\right)\frac{K_{iA}}{K_{iA} + \mathrm{NH}_{3,\mathrm{free}}}\max\!\left(0, 1 - \frac{X}{X_{\max}}\right), \\
+  \mu_{\mathrm{mixo}} &= \mu_{\max,\mathrm{m}}\,\frac{\mathrm{COD}_{\mathrm{fast}}}{\mathrm{COD}_{\mathrm{fast}} + K_{S}}\,\frac{\mathrm{DO}}{\mathrm{DO} + K_{\mathrm{O}_{2},\mathrm{m}}}\,f_{T}(T)\,f_{\mathrm{pH}}(\mathrm{pH})\max\!\left(0, 1 - \frac{X}{X_{\max}}\right).
+\end{align}
+Biomass evolves over each hourly sub-step as:
+\begin{equation}
+  X^{(k+1)} = \max\!\left(0.02,\; X^{(k)} + (\mu_{\mathrm{photo}} + \mu_{\mathrm{mixo}} - k_{d})\,X^{(k)}\,\Delta t_{\mathrm{d}}\right).
+\end{equation}
+
+\subsection{Two-Fraction COD Oxidation, Dissolved Oxygen, and Nitrogen Cycling}
+
+Readily biodegradable ($\mathrm{COD}_{\mathrm{fast}}$) and slowly biodegradable ($\mathrm{COD}_{\mathrm{slow}}$) fractions degrade aerobically with Monod oxygen factor $f_{\mathrm{O}_{2}} = \mathrm{DO} / (\mathrm{DO} + K_{\mathrm{O}_{2}})$ and Arrhenius temperature scaling $\theta_{h}^{(T - 25)}$:
+\begin{align}
+  \Delta\mathrm{COD}_{\mathrm{fast}} &= \min\!\left(\mathrm{COD}_{\mathrm{fast}},\; k_{\mathrm{fast}}\,\mathrm{COD}_{\mathrm{fast}}\,f_{\mathrm{O}_{2}}\,\theta_{h}^{(T-25)}\,\Delta t_{\mathrm{d}} + \frac{1000\,\Delta X_{\mathrm{mixo}}}{Y_{\mathrm{mixo}}}\right), \\
+  \Delta\mathrm{COD}_{\mathrm{slow}} &= \min\!\left(\mathrm{COD}_{\mathrm{slow}},\; k_{\mathrm{slow}}\,\mathrm{COD}_{\mathrm{slow}}\,f_{\mathrm{O}_{2}}\,\theta_{h}^{(T-25)}\,\Delta t_{\mathrm{d}}\right), \\
+  \mathrm{COD}_{\mathrm{fast}}^{(k+1)} &= \mathrm{COD}_{\mathrm{fast}}^{(k)} - \Delta\mathrm{COD}_{\mathrm{fast}}, \qquad
+  \mathrm{COD}_{\mathrm{slow}}^{(k+1)} = \mathrm{COD}_{\mathrm{slow}}^{(k)} - \Delta\mathrm{COD}_{\mathrm{slow}} + 0.08\cdot 1420\,\Delta X_{\mathrm{decay}}.
+\end{align}
+Dissolved oxygen (mg/L) is updated via a Patankar semi-implicit balance using Benson-Krause equilibrium solubility $\mathrm{DO}_{\mathrm{sat}}(T, P, S)$ and an open-vessel physical supersaturation ceiling at $1.50\,\mathrm{DO}_{\mathrm{sat}}$:
+\begin{equation}
+  \mathrm{DO}^{(k+1)} = \mathrm{clip}\!\left(\frac{\mathrm{DO}^{(k)} + \Delta t\,k_{L}a_{\mathrm{O}_{2},\mathrm{eff}}\,\mathrm{DO}_{\mathrm{sat}} + O_{2,\mathrm{photo}} - O_{2,\mathrm{resp}}}{1 + \Delta t\,k_{L}a_{\mathrm{O}_{2},\mathrm{eff}}},\; 0.05,\; 1.50\,\mathrm{DO}_{\mathrm{sat}}\right),
+\end{equation}
+where $k_{L}a_{\mathrm{O}_{2},\mathrm{eff}} = (0.20 + 2.4\,q_{\mathrm{aer}})\,1.024^{(T-20)} + 1.8\max(0, (\mathrm{DO}-\mathrm{DO}_{\mathrm{sat}})/\mathrm{DO}_{\mathrm{sat}})$, $q_{\mathrm{aer}} = a_{\mathrm{aer}}/6$, $O_{2,\mathrm{photo}} = 1600\,\Delta X_{\mathrm{photo}}$, and $O_{2,\mathrm{resp}} = 45\,X\,f_{T}\,\Delta t_{\mathrm{d}} + 0.36(\Delta\mathrm{COD}_{\mathrm{fast}} + \Delta\mathrm{COD}_{\mathrm{slow}})$.
+
+Total ammoniacal nitrogen $N$ (mg N/L) updates through ammonification, microalgal uptake, aerobic nitrification, and free-ammonia stripping using Emerson speciation fraction $\phi_{\mathrm{NH}_{3}}(T, \mathrm{pH}, I)$:
+\begin{align}
+  \Delta N_{\mathrm{nitrif}} &= \min\!\left(N(1 - \phi_{\mathrm{NH}_{3}}),\; k_{\mathrm{nit}}\,N(1 - \phi_{\mathrm{NH}_{3}})\,f_{\mathrm{O}_{2}}\,\theta_{h}^{(T-25)}\,\Delta t_{\mathrm{d}}\right), \\
+  \Delta N_{\mathrm{strip}} &= \min\!\left(N\phi_{\mathrm{NH}_{3}},\; k_{\mathrm{strip}}(0.15 + 0.85\,q_{\mathrm{aer}})\,1.024^{(T-20)}\,N\phi_{\mathrm{NH}_{3}}\,\Delta t_{\mathrm{d}}\right), \\
+  N^{(k+1)} &= \max\!\left(0.5,\; N^{(k)} + 0.012(\Delta\mathrm{COD}_{\mathrm{fast}} + \Delta\mathrm{COD}_{\mathrm{slow}}) - 68(\Delta X_{\mathrm{photo}} + \Delta X_{\mathrm{mixo}}) - \Delta N_{\mathrm{nitrif}} - \Delta N_{\mathrm{strip}}\right).
+\end{align}
+
+\subsection{Charge Balance, Dissolved Inorganic Carbon, and Mechanistic pH}
+
+Net strong-ion charge $z_{\mathrm{net}}$ (eq/L) and dissolved inorganic carbon $\mathrm{DIC}$ (mol/L) evolve via:
+\begin{align}
+  z_{\mathrm{net}}^{(k+1)} &= z_{\mathrm{net}}^{(k)} - \frac{\Delta N_{\mathrm{nitrif}}}{1000\,M_{N}} + \frac{\gamma_{\mathrm{VFA}}\,\Delta\mathrm{COD}_{\mathrm{fast}}}{1000}, \\
+  \mathrm{DIC}^{(k+1)} &= \mathrm{clip}\!\left(\frac{\mathrm{DIC}^{(k)} + \Delta t\,k_{L}a_{\mathrm{CO}_{2}}\,\mathrm{CO}_{2,\mathrm{sat}} + C_{\mathrm{resp}} - C_{\mathrm{fix}}}{1 + \Delta t\,k_{L}a_{\mathrm{CO}_{2}}\,\alpha_{0}(\mathrm{pH})},\; 5\times 10^{-4},\; 0.09\right),
+\end{align}
+where $M_{N} = 14.007$ g/mol is the molar mass of nitrogen, $\gamma_{\mathrm{VFA}} = 0.0018$ eq/g $\mathrm{COD}_{\mathrm{fast}}$ accounts for net alkalinity released during oxidation of volatile fatty acids in acidic POME, $k_{L}a_{\mathrm{CO}_{2}} = 0.90\,k_{L}a_{\mathrm{O}_{2}}$, $C_{\mathrm{fix}} = 0.50\,\Delta X_{\mathrm{photo}} / M_{C}$, and $C_{\mathrm{resp}}$ is heterotrophic and algal CO$_{2}$ respiration (mol/L). Reactor pH is solved at every hourly sub-step by root-finding the aqueous electroneutrality equation with Davies ionic-strength activity corrections:
+\begin{equation}
+  [\mathrm{H}^{+}] + [\mathrm{NH}_{4}^{+}] + z_{\mathrm{net}} = [\mathrm{OH}^{-}] + [\mathrm{HCO}_{3}^{-}] + 2[\mathrm{CO}_{3}^{2-}].
+\end{equation}
+
+\subsection{Stoichiometric Derivation of the Alkalinity Balance}
+
+Both terms of the net-alkalinity update carry units of eq/L. Nitrification of 1 mol N releases 2 mol H$^{+}$ but consumes 1 mol of alkalinity per mol N oxidized, so dividing the nitrified nitrogen by $1000\,M_{\mathrm{N}}$ converts mg N/L into eq/L. The coefficient $0.0018$ eq per g COD is the stoichiometric alkalinity released when readily biodegradable organic acids, represented as acetate, are oxidized: 1 g of acetate COD corresponds to $1/60.05$ mol of acetate per 1.07 g COD per g acetate, giving $1.8 \times 10^{-3}$ eq of conjugate base consumed per g COD, with the factor $1000$ converting mg/L to g/L.
+
+\section{Simulator Parameters and Initial-Batch Sampling Ranges}
+
+Table~\ref{tab:s_params} lists all kinetic, stoichiometric, and operational parameters used in the simulator, and Table~\ref{tab:s_init} reports the sampling distributions of the 100 unseen test batches and the separate 30-batch validation set.
+
+\begin{table}[h]
+\centering
+\caption{Complete parameter table of the calibrated 2.5 L \textit{Chlorella vulgaris}--POME mechanistic simulator.}
+\label{tab:s_params}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Value and unit} & \textbf{Source / calibration} \\
+\midrule
+$V_{L}$ & Working liquid volume & 2.5 L & Laboratory reactor geometry \\
+$L$ & Optical light path depth & 12.0 cm & Vessel diameter \\
+$k_{\mathrm{PAR}}$ & Biomass light attenuation & 0.055 L/(g$\cdot$cm) & Literature / K1--K13 fit \\
+$I_{\mathrm{opt}}$ & Optimal irradiance & 12.0 $\mu\mathrm{mol}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$ & Haldane-Bernard fit \\
+$\mu_{\max,\mathrm{p}}$ & Max. photoautotrophic rate & 0.85 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$\mu_{\max,\mathrm{m}}$ & Max. mixotrophic rate & 0.25 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$k_{d}$ & Biomass decay rate & 0.045 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$X_{\max}$ & Carrying capacity & 3.0 g/L & Empirical photobioreactor limit \\
+$K_{iA}$ & Free-NH$_{3}$ inhibition constant & 20.4 mg NH$_{3}$-N/L & Literature (Azov \& Goldman) \\
+$k_{\mathrm{fast}}, k_{\mathrm{slow}}$ & Fast / slow COD decay rates & 0.48, 0.22 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$Y_{\mathrm{mixo}}$ & Mixotrophic yield on COD & 0.45 g X / g COD & Standard bioprocess yield \\
+$K_{\mathrm{O}_{2}}$ & Aerobic DO half-saturation & 0.35 mg/L & Activated sludge kinetics \\
+$\theta_{h}$ & Heterotrophic Arrhenius factor & 1.035 & Standard bioprocess kinetics \\
+$k_{\mathrm{nit}}$ & Nitrification rate constant & 0.14 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$k_{\mathrm{strip}}$ & NH$_{3}$ stripping rate constant & 0.12 $\mathrm{d}^{-1}$ & Calibrated on 11 lab runs \\
+$\gamma_{\mathrm{VFA}}$ & Organic-acid alkalinity factor & 0.0018 eq / g COD$_{\mathrm{fast}}$ & Calibrated to K1--K13 pH rise \\
+$M_{N}, M_{C}$ & Molar masses of N and C & 14.007, 12.011 g/mol & IUPAC standard \\
+$M_{\mathrm{NaHCO}_{3}}$ & Molar mass of NaHCO$_{3}$ & 84.007 g/mol & IUPAC standard \\
+$C_{\mathrm{mol}}$ & Molasses stock COD & 5,000 mg/L & Calibrated to rig pump logs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Sampling distributions for the 100 unseen test batches (seed 42; episode seeds 1001--1100) and the strictly separate 30-batch validation set (seed 999; episode seeds 5001--5030).}
+\label{tab:s_init}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Initial state variable} & \textbf{Distribution} & \textbf{Clipped range} & \textbf{Unit} \\
+\midrule
+Initial COD & $\mathcal{N}(4200, 750^{2})$ & $[2500, 6500]$ & mg/L \\
+Initial pH & $\mathcal{N}(7.20, 0.45^{2})$ & $[6.20, 8.20]$ & -- \\
+Initial dissolved oxygen (DO) & $\mathcal{N}(1.20, 0.40^{2})$ & $[0.30, 2.80]$ & mg/L \\
+Initial microalgal biomass ($X_{0}$) & $\mathcal{N}(0.25, 0.08^{2})$ & $[0.08, 0.45]$ & g/L \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Failed-Batch Case Study: Acidification Without Guard vs. Recovery}
+
+Whereas the main text examines a representative successful batch (Batch \#7), Fig.~\ref{fig:s1} illustrates a contrasting challenging batch in which Safe RLHF without the alkalinity guard suffers a late-stage acidic crash ($\mathrm{pH} < 6.0$) driven by unbuffered nitrification. Activating the two-rule alkalinity guard injects timely sodium bicarbonate doses as pH declines, preserving the reactor strictly within the compliant $[6.0, 9.0]$ corridor across the full cultivation horizon.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/figS1_failed_batch_acidification.pdf}
+  \caption{Failed-batch diagnostic comparison illustrating late-stage nitrification acidification under Safe RLHF without the alkalinity guard versus full corridor maintenance under Safe RLHF with the alkalinity guard and Gain-Scheduled PI-FF.}
+  \label{fig:s1}
+\end{figure}
+
+
+\section{Laboratory Cultivation Runs}
+
+Table~\ref{tab:batches} lists every cultivation run used in this study, with its duration, influent strength, and the role it plays in calibration, offline pre-training, or held-out testing.
+
+\begin{table}[htbp]
+\centering
+\caption{Laboratory cultivation runs used in this study. Transitions are hourly records. Runs K12, K14, and K16 are held out from simulator calibration and from every offline pre-training stage, and are used only for the held-out laboratory audit in Section~3.}
+\label{tab:batches}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Run} & \textbf{Transitions} & \textbf{Duration (d)} & \textbf{Initial COD (mg/L)} & \textbf{Role} \\
+\midrule
+K1 & 377 & 15.7 & 549 & pre-training \\
+K2 & 594 & 24.8 & 743 & pre-training \\
+K3 & 89 & 3.7 & 4,264 & excluded (truncated log) \\
+K4 & 520 & 21.7 & 716 & pre-training \\
+K5 & 329 & 13.7 & 2,271 & pre-training \\
+K6 & 329 & 13.7 & 458 & pre-training \\
+K7 & 378 & 15.8 & 970 & pre-training \\
+K8 & 334 & 13.9 & 421 & pre-training \\
+K9 & 357 & 14.9 & 3,715 & pre-training \\
+K10 & 353 & 14.7 & 1,288 & pre-training \\
+K11 & 351 & 14.6 & 492 & pre-training \\
+K12 & 570 & 23.8 & 4,180 & held-out test \\
+K13 & 360 & 15.0 & 1,077 & pre-training \\
+K14 & 334 & 13.9 & 953 & held-out test \\
+K15 & 45 & 1.9 & 2,522 & excluded (truncated log) \\
+K16 & 360 & 15.0 & 4,651 & held-out test \\
+\midrule
+\multicolumn{2}{@{}l}{Pre-training subtotal} & \multicolumn{3}{l}{11 runs, 4,282 transitions} \\
+\multicolumn{2}{@{}l}{Held-out test subtotal} & \multicolumn{3}{l}{3 runs, 1,264 transitions} \\
+\multicolumn{2}{@{}l}{Excluded} & \multicolumn{3}{l}{2 runs, 134 transitions} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Controller Hyperparameters and Classical Baseline Rules}
+
+Table~\ref{tab:hyper} gives the complete hyperparameter settings of the proposed controller. Table~\ref{tab:pi} states the rules of the two classical process-control baselines, which require no training.
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameters of the proposed controller. The KL anchor weight was selected empirically using a 30-batch validation set drawn independently of the 100 canonical test batches. Entries marked --- were carried over unchanged from the pre-revision configuration.}
+\label{tab:hyper}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+% TODO(author): review comment #19 asks how each hyperparameter was chosen. Only the KL anchor
+% weight was selected during this revision, on the validation set. The provenance of the values
+% marked --- is not recorded in the repository and must be supplied by the authors. If any of
+% them was chosen by looking at the 100 test batches, that must be stated.
+\begin{tabular}{@{}p{4.2cm}p{3.4cm}p{7.2cm}@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} & \textbf{How the value was chosen} \\
+\midrule
+Discount factor $\gamma$ & 0.99 & --- \\
+KL anchor weight $\beta$ & 0.30 & Selected on the 30-batch validation set over $\{0.10, 0.20, 0.30, 0.50, 0.80\}$ \\
+Adaptive KL target & 0.08 & --- \\
+Safety budget $d_{0}$ & 0.15 & --- \\
+Dual initial value $\lambda_{0}$ & 1.5 & --- \\
+Dual step size $\eta$ & 0.06 & --- \\
+PID gains $(K_{p}, K_{d})$ & (0.8, 0.3) & --- \\
+Failure critic ensemble $M$ & 4 & --- \\
+RAS candidates $N$ & 16 & --- \\
+Risk gate $\tau$ & 0.50 & --- \\
+Cal-QL weight $\alpha$ & 1.0 & --- \\
+Hurdle gate threshold & 0.50 & --- \\
+SFT epochs & 15 & --- \\
+Online budget & 30 episodes (4,800 steps) & Set by the wet-lab sample constraint \\
+Decision horizon & 6 h & Set by the plant sampling protocol \\
+Visual dropout $p_{\mathrm{drop}}$ & 0.25 & --- \\
+Training seeds & 42, 102, 202, 303, 404 & Five independent seeds, all reported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rules of the two classical process-control baselines. Neither requires training.}
+\label{tab:pi}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.6cm}p{5.9cm}@{}}
+\toprule
+\textbf{Element} & \textbf{Rule-Based PI} & \textbf{Gain-Scheduled Feedforward PI (PI-FF)} \\
+\midrule
+DO setpoint & 6.2 mg/L, $K_{p} = 0.9$, $K_{i} = 0.12$ & Three-stage: 6.0 mg/L for $\mathrm{COD} > 900$; 4.5 mg/L for $350 < \mathrm{COD} \le 900$; 3.8 mg/L for $\mathrm{COD} \le 350$ mg/L \\
+Integral anti-windup & Clamped to $[-10, 15]$ & Same as Rule-Based PI \\
+Aeration bound & Floor 4.5 h/6 h when $\mathrm{COD} > 350$ mg/L & Same floor, plus a cap once $\mathrm{pH} \ge 8.80$ to curb CO$_{2}$ stripping \\
+Illumination & 1,800 lux, stepped to 600 lux at $\mathrm{pH} \ge 8.1$ and 0 lux at $\mathrm{pH} \ge 8.65$ or $\mathrm{COD} \le 600$ mg/L & Ramped linearly to zero at $\mathrm{pH} \ge 8.55$ \\
+Buffer dosing & $\mathrm{NaHCO}_{3}$ proportional when $\mathrm{pH} < 6.8$ & Same, plus feedforward 0.6 g whenever $\mathrm{NH}_{3} > 45$ mg/L and $\mathrm{pH} < 7.35$ \\
+Inoculum & 25 mL at Step 0 when biomass $< 0.28$ g/L & Same as Rule-Based PI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Stress-Test Robustness}
+
+Table~\ref{tab:stress} reports the full stress-test results summarized in Section~3.6 of the main text.
+
+\begin{table}[htbp]
+\centering
+\caption{Stress-test robustness under sensory, structural, and mechanical perturbation, with both classical references evaluated under the identical perturbation. Values for the proposed controller and its ablations are the mean (standard deviation) across the same five seeds. Nominal performance for comparison is 79.0\% compliance at CPS 71.18.}
+\label{tab:stress}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Controller} & \textbf{Comp. (\%)} & \textbf{COD (\%)} & \textbf{Cost (IDR)} & \textbf{hVR (\%)} & \textbf{CPS} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Camera blackout, 100\% (100 batches)}} \\
+Safe RLHF + guard (5 seeds) & 78.6 (10.6) & 77.02 & 6,431 & 9.16 & 70.77 \\
+\quad without visual dropout & 86.2 (8.8) & 84.04 & 7,331 & 6.18 & 76.86 \\
+\quad sensor-only (no camera) & 79.2 (8.5) & 77.78 & 7,321 & 9.10 & 70.39 \\
+Gain-Scheduled PI-FF & 92.0 & 89.79 & 5,042 & 4.25 & 85.65 \\
+Rule-Based PI & 94.0 & 90.83 & 7,803 & 2.54 & 82.89 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Day-3 influent shock (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 84.7 (11.4) & 82.64 & 7,755 & 4.31 & 75.27 \\
+Gain-Scheduled PI-FF & 100.0 & 95.37 & 7,263 & 0.11 & 88.95 \\
+Rule-Based PI & 100.0 & 95.60 & 9,804 & 0.00 & 85.99 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{PETS world-model transfer (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 91.3 (5.1) & 94.78 & 8,826 & 5.67 & 83.08 \\
+Gain-Scheduled PI-FF & 93.3 & 94.70 & 6,421 & 0.00 & 89.85 \\
+Rule-Based PI & 76.7 & 94.64 & 10,114 & 0.00 & 85.21 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $+20\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 84.7 (10.2) & 83.16 & 6,610 & 4.29 & 76.93 \\
+\quad actuator randomization & 88.0 (8.7) & 85.72 & 7,882 & 5.40 & 76.08 \\
+Gain-Scheduled PI-FF & 100.0 & 96.02 & 5,330 & 0.12 & 91.62 \\
+Rule-Based PI & 100.0 & 96.27 & 8,068 & 1.10 & 87.27 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $-20\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 47.3 (22.3) & 48.59 & 4,078 & 23.11 & 44.55 \\
+\quad actuator randomization & 54.0 (21.4) & 55.55 & 5,208 & 19.82 & 49.80 \\
+Gain-Scheduled PI-FF & 83.3 & 81.29 & 4,692 & 3.33 & 77.75 \\
+Rule-Based PI & 86.7 & 84.32 & 7,555 & 3.31 & 76.62 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Actuator mismatch $-45\%$ (30 batches)}} \\
+Safe RLHF + guard (5 seeds) & 11.3 (16.6) & 15.56 & 1,227 & 43.22 & 14.15 \\
+\quad actuator randomization & 16.0 (11.6) & 20.00 & 1,763 & 39.90 & 18.04 \\
+Gain-Scheduled PI-FF & 36.7 & 39.13 & 2,399 & 27.78 & 37.18 \\
+Rule-Based PI & 26.7 & 31.45 & 2,937 & 29.49 & 28.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

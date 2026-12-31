@@ -1,0 +1,37 @@
+# --- source material kept out of the repo (unchanged from before) ---
+laporan_kp
+referensi tambahan untuk paper
+penulisan.md
+Arya_review_Irfan.pdf
+
+# --- Python caches ---
+__pycache__/
+*.pyc
+*.pyo
+paper/
+# --- virtual environments ---
+.venv/
+code/.venv/
+
+# --- LaTeX build artefacts (paper/ itself is now tracked) ---
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+
+# --- large training artefacts: superseded experiments and tuning sweeps.
+#     The final 5-seed checkpoints behind the paper's numbers are excluded too
+#     (133 MB); they belong in the Zenodo archive (E-7), not in git history.
+#     Retraining them from scratch takes ~957 s via run_rev_e1_e2_e5_train.py. ---
+code/checkpoints/rev_5seed/
+code/checkpoints/rev_5seed_collapsed_kb0.8/
+code/checkpoints/rev_5seed_guardv1/
+code/checkpoints/rev_5seed_guardv2_const45/
+code/checkpoints/paketA_gate/
+
+# --- internal: umpan balik pembimbing + catatan perencanaan, tidak dipublikasikan ---
+review_comments_extracted.txt
+GOAL.md
+rencana_revisi.md
